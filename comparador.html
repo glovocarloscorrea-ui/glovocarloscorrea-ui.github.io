@@ -139,6 +139,16 @@
       border-color: var(--accent);
     }
 
+    .tarifa-info {
+      grid-column: 1 / -1;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
     details {
       margin-top: 14px;
       background: rgba(15, 23, 42, 0.5);
@@ -280,7 +290,7 @@
   <div class="container">
     <header>
       <h1>Comparador de Incentivo por Distancia</h1>
-      <p>Comprueba al instante si con el nuevo acuerdo ganas o pierdes dinero y aporta tus métricas anónimas para la revisión de enero.</p>
+      <p>Comprueba al instante si con el nuevo acuerdo ganas o pierdes dinero según tu zona de trabajo y aporta tus métricas anónimas para la revisión de enero.</p>
     </header>
 
     <form id="calcForm">
@@ -289,11 +299,26 @@
         <h2>1. Tus datos operativos</h2>
         <div class="grid">
           <div class="field">
-            <label for="vehiculo">Vehículo habitual *</label>
-            <select id="vehiculo" required>
-              <option value="Moto">Moto (0,48 €/km → 0,23 €/km)</option>
-              <option value="Bicicleta">Bicicleta (0,13 €/km → 0,05 €/km)</option>
+            <label for="centro">Centro / Zona de trabajo *</label>
+            <select id="centro" required>
+              <option value="Madrid Centro">Madrid Centro</option>
+              <option value="Madrid Norte">Madrid Norte</option>
+              <option value="Parla-Pinto">Parla-Pinto</option>
+              <option value="Alcalá de Henares">Alcalá de Henares</option>
+              <option value="Móstoles-Alcorcón">Móstoles-Alcorcón</option>
+              <option value="Getafe-Leganés">Getafe-Leganés</option>
+              <option value="Collado Villalba">Collado Villalba</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="vehiculo">Medio de transporte *</label>
+            <select id="vehiculo" required>
+              <option value="Moto">Motos / coches / otros</option>
+              <option value="Bicicleta">Bicis / walkers</option>
+            </select>
+          </div>
+          <div class="tarifa-info" id="tarifaBanner">
+            Tarifa aplicada en <strong>Madrid Centro (Moto)</strong>: <strong>0,48 €/km</strong> (>1,5 km) → <strong>0,23 €/km</strong> (desde 0 km). Punto de inflexión: <strong>2,88 km</strong>.
           </div>
           <div class="field">
             <label for="contrato">Horas de contrato semanal *</label>
@@ -303,9 +328,9 @@
               <option value="Otro">Otra jornada</option>
             </select>
           </div>
-          <div class="field" style="grid-column: 1 / -1;">
+          <div class="field">
             <label for="alias">Alias o teléfono (opcional)</label>
-            <input type="text" id="alias" placeholder="Opcional: déjalo vacío si prefieres envío 100 % anónimo" />
+            <input type="text" id="alias" placeholder="Déjalo vacío si prefieres envío anónimo" />
           </div>
         </div>
       </div>
@@ -428,7 +453,7 @@
           <div class="kpi-val" id="kpiDistancia">-</div>
         </div>
         <div class="kpi">
-          <div class="kpi-title">Punto de inflexión de tu vehículo (B→C)</div>
+          <div class="kpi-title">Punto de inflexión de tu centro (B→C)</div>
           <div class="kpi-val" id="kpiInflexion">-</div>
         </div>
         <div class="kpi">
@@ -449,6 +474,59 @@
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI-ESXvXFuBfqiS4hOE9d27kMIrxhStOxZ4sgIVFVESGQZfEt6U3VWpAuSdn93Q3OLPg/exec";
 
+    // Tabla de tarifas oficiales por Centro y Vehículo
+    const TARIFAS_CENTROS = {
+      "Madrid Centro": {
+        "Moto": { pre: 0.48, post: 0.23 },
+        "Bicicleta": { pre: 0.15, post: 0.05 }
+      },
+      "Madrid Norte": {
+        "Moto": { pre: 0.80, post: 0.46 },
+        "Bicicleta": { pre: 0.24, post: 0.20 }
+      },
+      "Parla-Pinto": {
+        "Moto": { pre: 0.81, post: 0.37 },
+        "Bicicleta": { pre: 0.11, post: 0.10 }
+      },
+      "Alcalá de Henares": {
+        "Moto": { pre: 0.25, post: 0.15 },
+        "Bicicleta": { pre: 0.10, post: 0.10 }
+      },
+      "Móstoles-Alcorcón": {
+        "Moto": { pre: 0.00, post: 0.20 },
+        "Bicicleta": { pre: 0.00, post: 0.10 }
+      },
+      "Getafe-Leganés": {
+        "Moto": { pre: 0.25, post: 0.20 },
+        "Bicicleta": { pre: 0.10, post: 0.10 }
+      },
+      "Collado Villalba": {
+        "Moto": { pre: 0.23, post: 0.12 },
+        "Bicicleta": { pre: 0.10, post: 0.10 }
+      }
+    };
+
+    function calcularPuntoInflexion(pre, post) {
+      if (pre <= post) return null; // Siempre mejora respecto al modelo anterior (>1,5 km)
+      return (1.5 * pre) / (pre - post);
+    }
+
+    function actualizarBannerTarifa() {
+      const centro = document.getElementById("centro").value;
+      const vehiculo = document.getElementById("vehiculo").value;
+      const t = TARIFAS_CENTROS[centro][vehiculo];
+      const pi = calcularPuntoInflexion(t.pre, t.post);
+      const piTexto = pi === null
+        ? "Sin punto de pérdida (siempre suma respecto al sistema anterior)"
+        : `<strong>${pi.toFixed(2)} km</strong> (a partir de ahí pierdes dinero)`;
+
+      document.getElementById("tarifaBanner").innerHTML =
+        `Tarifa aplicada en <strong>${centro} (${vehiculo})</strong>: <strong>${t.pre.toFixed(2)} €/km</strong> (>1,5 km) → <strong>${t.post.toFixed(2)} €/km</strong> (desde 0 km). Punto de inflexión: ${piTexto}.`;
+    }
+
+    document.getElementById("centro").addEventListener("change", actualizarBannerTarifa);
+    document.getElementById("vehiculo").addEventListener("change", actualizarBannerTarifa);
+
     function parseNum(id) {
       const val = document.getElementById(id).value.trim().replace(",", ".");
       if (!val) return 0;
@@ -459,6 +537,7 @@
     document.getElementById("calcForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
+      const centro = document.getElementById("centro").value;
       const vehiculo = document.getElementById("vehiculo").value;
       const contrato = document.getElementById("contrato").value;
       const alias = document.getElementById("alias").value.trim();
@@ -479,14 +558,16 @@
       const postSmiGl = parseNum("post_smi_gl");
       const postRuo = parseNum("post_ruo");
 
-      const puntoInflexion = vehiculo === "Moto" ? 2.88 : 2.44;
+      const t = TARIFAS_CENTROS[centro][vehiculo];
+      const puntoInflexion = calcularPuntoInflexion(t.pre, t.post);
+
       const eurPorPedidoPre = preEurDist / preEntregas;
       const eurPorPedidoPost = postEurDist / postEntregas;
       const diffPorPedido = eurPorPedidoPost - eurPorPedidoPre;
       const diffEquivalenteSemanal = diffPorPedido * postEntregas;
 
       const mediaBcPost = postKmBc / postEntregas;
-      const superaInflexion = mediaBcPost > puntoInflexion;
+      const superaInflexion = puntoInflexion !== null && mediaBcPost > puntoInflexion;
 
       let absorcionPost = "No indicado";
       let textoAbsorcion = "";
@@ -508,19 +589,21 @@
         veredictoBox.className = "veredicto positivo";
         veredictoBox.innerHTML = `
           <h3>✅ Has salido ligeramente por encima (+${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
-          <p>Normalizando por número de entregas, has pasado de cobrar <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has pasado de cobrar <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
         `;
       } else {
         veredictoBox.className = "veredicto negativo";
         veredictoBox.innerHTML = `
           <h3>❌ Has perdido dinero con el cambio (${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
-          <p>Normalizando por número de entregas, has bajado de <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has bajado de <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
         `;
       }
 
       document.getElementById("kpiPedido").textContent = `${eurPorPedidoPre.toFixed(3)} € → ${eurPorPedidoPost.toFixed(3)} €`;
       document.getElementById("kpiDistancia").textContent = `${mediaBcPost.toFixed(2)} km / pedido`;
-      document.getElementById("kpiInflexion").textContent = `${puntoInflexion.toFixed(2)} km (${superaInflexion ? "Superado ⚠️" : "Por debajo"})`;
+      document.getElementById("kpiInflexion").textContent = puntoInflexion === null
+        ? "Siempre gana"
+        : `${puntoInflexion.toFixed(2)} km (${superaInflexion ? "Superado ⚠️" : "Por debajo"})`;
       document.getElementById("kpiEquivalente").textContent = `${diffEquivalenteSemanal >= 0 ? "+" : ""}${diffEquivalenteSemanal.toFixed(2)} € / sem`;
 
       const absBox = document.getElementById("absorcionBox");
@@ -541,6 +624,7 @@
 
       const payload = {
         alias: alias,
+        centro: centro,
         vehiculo: vehiculo,
         contrato: contrato,
         pre_entregas: preEntregas,
@@ -558,7 +642,8 @@
         post_smi_gl: postSmiGl,
         post_ruo: postRuo,
         calc_media_bc_post: mediaBcPost.toFixed(2),
-        calc_supera_inflexion: superaInflexion ? "SÍ" : "NO",
+        calc_punto_inflexion: puntoInflexion === null ? "N/A" : puntoInflexion.toFixed(2),
+        calc_supera_inflexion: puntoInflexion === null ? "NO" : (superaInflexion ? "SÍ" : "NO"),
         calc_diff_pedido: diffPorPedido.toFixed(4),
         calc_absorcion_post: absorcionPost
       };
