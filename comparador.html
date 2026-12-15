@@ -159,6 +159,14 @@
       margin-top: 12px;
     }
 
+    .action-bar {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+    }
+
     .btn {
       width: 100%;
       background: var(--accent);
@@ -220,172 +228,3 @@
     }
 
     @media (max-width: 500px) {
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .kpi {
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      padding: 14px;
-      border-radius: 10px;
-    }
-
-    .kpi .kpi-title {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .kpi .kpi-val {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-
-    .alerta-absorcion {
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid var(--accent);
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-    }
-
-    .status-envio {
-      font-size: 0.82rem;
-      text-align: center;
-      margin-top: 10px;
-      color: var(--muted);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 24px;
-      padding-bottom: 20px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Comparador de Incentivo por Distancia</h1>
-      <p>Comprueba al instante si con el nuevo acuerdo ganas o pierdes dinero y aporta tus métricas anónimas para la revisión de enero.</p>
-    </header>
-
-    <form id="calcForm">
-      <!-- BLOQUE 1: PERFIL -->
-      <div class="card">
-        <h2>1. Tus datos operativos</h2>
-        <div class="grid">
-          <div class="field">
-            <label for="vehiculo">Vehículo habitual *</label>
-            <select id="vehiculo" required>
-              <option value="Moto">Moto (0,48 €/km → 0,23 €/km)</option>
-              <option value="Bicicleta">Bicicleta (0,13 €/km → 0,05 €/km)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="contrato">Horas de contrato semanal *</label>
-            <select id="contrato" required>
-              <option value="30">30 horas</option>
-              <option value="38">38 horas</option>
-              <option value="Otro">Otra jornada</option>
-            </select>
-          </div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label for="alias">Alias o teléfono (opcional)</label>
-            <input type="text" id="alias" placeholder="Opcional: déjalo vacío si prefieres envío 100 % anónimo" />
-          </div>
-        </div>
-      </div>
-
-      <!-- BLOQUE 2: SEMANA ANTES DEL ACUERDO -->
-      <div class="card">
-        <h2>2. Semana ANTES del acuerdo <span class="badge badge-pre">Sistema anterior</span></h2>
-        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana previa al cambio (ej. 23 al 29 nov).</p>
-        <div class="grid">
-          <div class="field">
-            <label for="pre_entregas">Entregas completadas *</label>
-            <input type="number" id="pre_entregas" step="1" min="1" placeholder="Ej. 133" required />
-            <span class="hint">App → Entregas completadas</span>
-          </div>
-          <div class="field">
-            <label for="pre_km_bc">Tarifas por distancia (km) *</label>
-            <input type="text" inputmode="decimal" id="pre_km_bc" placeholder="Ej. 63.3" required />
-            <span class="hint">App → Recargos → Tarifas por distancia (km)</span>
-          </div>
-          <div class="field">
-            <label for="pre_eur_dist">Tarifas por distancia (EUR) *</label>
-            <input type="text" inputmode="decimal" id="pre_eur_dist" placeholder="Ej. 8.89" required />
-            <span class="hint">App → Recargos → Importe en EUR</span>
-          </div>
-          <div class="field">
-            <label for="pre_misiones">Misiones / Retos (EUR)</label>
-            <input type="text" inputmode="decimal" id="pre_misiones" placeholder="Ej. 35.00" />
-            <span class="hint">App → Misiones (pon 0 si no hubo)</span>
-          </div>
-        </div>
-
-        <details>
-          <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
-          <div class="grid">
-            <div class="field">
-              <label for="pre_km_real">Km reales totales (A→B→C)</label>
-              <input type="text" inputmode="decimal" id="pre_km_real" placeholder="Ej. 384.86" />
-              <span class="hint">Si los mides con Google Maps o cuentakilómetros</span>
-            </div>
-            <div class="field">
-              <label for="pre_smi_gl">TOTAL SMI + GL (EUR)</label>
-              <input type="text" inputmode="decimal" id="pre_smi_gl" placeholder="Ej. 335.16" />
-              <span class="hint">Correo lunes → Bloque SMI + Gastos Locomoción</span>
-            </div>
-            <div class="field">
-              <label for="pre_ruo">TOTAL RUO (EUR)</label>
-              <input type="text" inputmode="decimal" id="pre_ruo" placeholder="Ej. 444.91" />
-              <span class="hint">Correo lunes → Bloque RUO</span>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- BLOQUE 3: SEMANA DESPUÉS DEL ACUERDO -->
-      <div class="card">
-        <h2>3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
-        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana posterior al cambio (ej. 7 al 13 dic).</p>
-        <div class="grid">
-          <div class="field">
-            <label for="post_entregas">Entregas completadas *</label>
-            <input type="number" id="post_entregas" step="1" min="1" placeholder="Ej. 122" required />
-            <span class="hint">App → Entregas completadas</span>
-          </div>
-          <div class="field">
-            <label for="post_km_bc">Tarifas por distancia (km) *</label>
-            <input type="text" inputmode="decimal" id="post_km_bc" placeholder="Ej. 204.2" required />
-            <span class="hint">App → Recargos → Tarifas por distancia (km)</span>
-          </div>
-          <div class="field">
-            <label for="post_eur_dist">Tarifas por distancia (EUR) *</label>
-            <input type="text" inputmode="decimal" id="post_eur_dist" placeholder="Ej. 10.22" required />
-            <span class="hint">App → Recargos → Importe en EUR</span>
-          </div>
-          <div class="field">
-            <label for="post_misiones">Misiones / Retos (EUR)</label>
-            <input type="text" inputmode="decimal" id="post_misiones" placeholder="Ej. 40.00" />
-            <span class="hint">App → Misiones (pon 0 si no hubo)</span>
-          </div>
-        </div>
-
-        <details>
-          <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
-          <div class="grid">
-            <div class="field">
-              <label for="post_km_real">Km reales totales (A→B→C)</label>
-              <input type="text" inputmode="decimal" id="post_km_real" placeholder="Ej. 354.66" />
-              <span class="hint">Si los mides con Google Maps o cuentakilómetros</span>
-            </div>
-            <div class="field">
-              <label for="post_smi_gl">TOTAL SMI + GL (EUR)</label>
-              <input type="text" inputmode="decimal" id="post
