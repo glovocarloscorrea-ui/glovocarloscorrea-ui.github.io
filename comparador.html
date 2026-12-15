@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparador de Incentivo por Distancia | Sección Sindical</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-hover: #ca8a04;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --input-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 20px 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-pre {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+    }
+
+    .badge-post {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    details {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px dashed var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--blue);
+      user-select: none;
+    }
+
+    details .grid {
+      margin-top: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #resultado {
+      display: none;
+      margin-top: 22px;
+    }
+
+    .veredicto {
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border-left: 5px solid;
+    }
+
+    .veredicto.positivo {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--green);
+    }
+
+    .veredicto.negativo {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: var(--red);
+    }
+
+    .veredicto h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      padding: 14px;
+      border-radius: 10px;
+    }
+
+    .kpi .kpi-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi .kpi-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .alerta-absorcion {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid var(--accent);
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .status-envio {
+      font-size: 0.82rem;
+      text-align: center;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 24px;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Comparador de Incentivo por Distancia</h1>
+      <p>Comprueba al instante si con el nuevo acuerdo ganas o pierdes dinero y aporta tus métricas anónimas para la revisión de enero.</p>
+    </header>
+
+    <form id="calcForm">
+      <!-- BLOQUE 1: PERFIL -->
+      <div class="card">
+        <h2>1. Tus datos operativos</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="vehiculo">Vehículo habitual *</label>
+            <select id="vehiculo" required>
+              <option value="Moto">Moto (0,48 €/km → 0,23 €/km)</option>
+              <option value="Bicicleta">Bicicleta (0,13 €/km → 0,05 €/km)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="contrato">Horas de contrato semanal *</label>
+            <select id="contrato" required>
+              <option value="30">30 horas</option>
+              <option value="38">38 horas</option>
+              <option value="Otro">Otra jornada</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="alias">Alias o teléfono (opcional)</label>
+            <input type="text" id="alias" placeholder="Opcional: déjalo vacío si prefieres envío 100 % anónimo" />
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: SEMANA ANTES DEL ACUERDO -->
+      <div class="card">
+        <h2>2. Semana ANTES del acuerdo <span class="badge badge-pre">Sistema anterior</span></h2>
+        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana previa al cambio (ej. 23 al 29 nov).</p>
+        <div class="grid">
+          <div class="field">
+            <label for="pre_entregas">Entregas completadas *</label>
+            <input type="number" id="pre_entregas" step="1" min="1" placeholder="Ej. 133" required />
+            <span class="hint">App → Entregas completadas</span>
+          </div>
+          <div class="field">
+            <label for="pre_km_bc">Tarifas por distancia (km) *</label>
+            <input type="text" inputmode="decimal" id="pre_km_bc" placeholder="Ej. 63.3" required />
+            <span class="hint">App → Recargos → Tarifas por distancia (km)</span>
+          </div>
+          <div class="field">
+            <label for="pre_eur_dist">Tarifas por distancia (EUR) *</label>
+            <input type="text" inputmode="decimal" id="pre_eur_dist" placeholder="Ej. 8.89" required />
+            <span class="hint">App → Recargos → Importe en EUR</span>
+          </div>
+          <div class="field">
+            <label for="pre_misiones">Misiones / Retos (EUR)</label>
+            <input type="text" inputmode="decimal" id="pre_misiones" placeholder="Ej. 35.00" />
+            <span class="hint">App → Misiones (pon 0 si no hubo)</span>
+          </div>
+        </div>
+
+        <details>
+          <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
+          <div class="grid">
+            <div class="field">
+              <label for="pre_km_real">Km reales totales (A→B→C)</label>
+              <input type="text" inputmode="decimal" id="pre_km_real" placeholder="Ej. 384.86" />
+              <span class="hint">Si los mides con Google Maps o cuentakilómetros</span>
+            </div>
+            <div class="field">
+              <label for="pre_smi_gl">TOTAL SMI + GL (EUR)</label>
+              <input type="text" inputmode="decimal" id="pre_smi_gl" placeholder="Ej. 335.16" />
+              <span class="hint">Correo lunes → Bloque SMI + Gastos Locomoción</span>
+            </div>
+            <div class="field">
+              <label for="pre_ruo">TOTAL RUO (EUR)</label>
+              <input type="text" inputmode="decimal" id="pre_ruo" placeholder="Ej. 444.91" />
+              <span class="hint">Correo lunes → Bloque RUO</span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- BLOQUE 3: SEMANA DESPUÉS DEL ACUERDO -->
+      <div class="card">
+        <h2>3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
+        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana posterior al cambio (ej. 7 al 13 dic).</p>
+        <div class="grid">
+          <div class="field">
+            <label for="post_entregas">Entregas completadas *</label>
+            <input type="number" id="post_entregas" step="1" min="1" placeholder="Ej. 122" required />
+            <span class="hint">App → Entregas completadas</span>
+          </div>
+          <div class="field">
+            <label for="post_km_bc">Tarifas por distancia (km) *</label>
+            <input type="text" inputmode="decimal" id="post_km_bc" placeholder="Ej. 204.2" required />
+            <span class="hint">App → Recargos → Tarifas por distancia (km)</span>
+          </div>
+          <div class="field">
+            <label for="post_eur_dist">Tarifas por distancia (EUR) *</label>
+            <input type="text" inputmode="decimal" id="post_eur_dist" placeholder="Ej. 10.22" required />
+            <span class="hint">App → Recargos → Importe en EUR</span>
+          </div>
+          <div class="field">
+            <label for="post_misiones">Misiones / Retos (EUR)</label>
+            <input type="text" inputmode="decimal" id="post_misiones" placeholder="Ej. 40.00" />
+            <span class="hint">App → Misiones (pon 0 si no hubo)</span>
+          </div>
+        </div>
+
+        <details>
+          <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
+          <div class="grid">
+            <div class="field">
+              <label for="post_km_real">Km reales totales (A→B→C)</label>
+              <input type="text" inputmode="decimal" id="post_km_real" placeholder="Ej. 354.66" />
+              <span class="hint">Si los mides con Google Maps o cuentakilómetros</span>
+            </div>
+            <div class="field">
+              <label for="post_smi_gl">TOTAL SMI + GL (EUR)</label>
+              <input type="text" inputmode="decimal" id="post
