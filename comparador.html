@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Comparador de Incentivo por Distancia | Sección Sindical</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -95,6 +96,113 @@
       color: var(--accent);
     }
 
+    /* GUÍA VISUAL DE CAPTURAS */
+    .guia-card {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .guia-card summary {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--blue);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guia-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .pasos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .pasos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .paso-item {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .paso-item.mal {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .paso-item.bien {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .paso-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .paso-item img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .ocr-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed var(--blue);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ocr-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      border: 1px solid var(--blue);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .ocr-label:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .ocr-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -149,7 +257,7 @@
       font-size: 0.86rem;
     }
 
-    details {
+    details.opcionales {
       margin-top: 14px;
       background: rgba(15, 23, 42, 0.5);
       border: 1px dashed var(--card-border);
@@ -157,7 +265,7 @@
       padding: 12px;
     }
 
-    summary {
+    details.opcionales summary {
       cursor: pointer;
       font-size: 0.86rem;
       font-weight: 600;
@@ -165,7 +273,7 @@
       user-select: none;
     }
 
-    details .grid {
+    details.opcionales .grid {
       margin-top: 12px;
     }
 
@@ -338,10 +446,53 @@
         </div>
       </div>
 
+      <!-- INSTRUCTIVO VISUAL PARA SUBIR CAPTURAS -->
+      <details class="guia-card" open>
+        <summary>
+          <span>📖 Guía rápida: ¿Cómo hacer bien las capturas en la App? (Pulsa para abrir/cerrar)</span>
+          <span>▼</span>
+        </summary>
+        <p class="hint" style="margin-top: 8px; color: #e2e8f0;">
+          Para que el lector automático funcione a la primera, haz <strong>2 capturas</strong> (una de una semana antes del cambio y otra de una semana después) siguiendo estos pasos:
+        </p>
+        <div class="pasos-grid">
+          <div class="paso-item">
+            <div class="paso-num">1. Pulsa las 3 rayitas (☰) arriba a la izquierda</div>
+            <img src="paso1-menu.jpg" alt="Paso 1: Menú arriba a la izquierda" loading="lazy" />
+          </div>
+          <div class="paso-item">
+            <div class="paso-num">2. Entra en el apartado «Pagos»</div>
+            <img src="paso2-pagos.jpg" alt="Paso 2: Entrar en Pagos" loading="lazy" />
+          </div>
+          <div class="paso-item">
+            <div class="paso-num">3. Toca el icono de calendario arriba a la derecha</div>
+            <img src="paso3-calendario.jpg" alt="Paso 3: Icono calendario" loading="lazy" />
+          </div>
+          <div class="paso-item">
+            <div class="paso-num">4. Selecciona de lunes a domingo y pulsa «Seleccionar fecha»</div>
+            <img src="paso4-fechas.jpg" alt="Paso 4: Seleccionar semana completa" loading="lazy" />
+          </div>
+          <div class="paso-item mal">
+            <div class="paso-num" style="color:#ef4444;">❌ ASÍ NO: Con «Recargos» cerrado no salen los km</div>
+            <img src="paso5-mal.jpg" alt="Captura incorrecta sin desplegar Recargos" loading="lazy" />
+          </div>
+          <div class="paso-item bien">
+            <div class="paso-num" style="color:#22c55e;">✅ ASÍ SÍ: Toca «Recargos ⌄» para ver los km y EUR</div>
+            <img src="paso6-bien.jpg" alt="Captura correcta con Recargos desplegado" loading="lazy" />
+          </div>
+        </div>
+      </details>
+
       <!-- BLOQUE 2: SEMANA ANTES DEL ACUERDO -->
       <div class="card">
         <h2>2. Semana ANTES del acuerdo <span class="badge badge-pre">Tarifa anterior</span></h2>
-        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana previa al cambio (ej. 23 al 29 nov).</p>
+        
+        <div class="ocr-box">
+          <label for="img_pre" class="ocr-label">📷 Subir captura de Pagos (con Recargos desplegado)</label>
+          <input type="file" id="img_pre" accept="image/*" style="display:none;" />
+          <div class="ocr-status" id="status_ocr_pre">Sube la captura correcta (con <strong>Recargos</strong> desplegado) para rellenar los campos solos, o escríbelos abajo.</div>
+        </div>
+
         <div class="grid">
           <div class="field">
             <label for="pre_entregas">Entregas completadas *</label>
@@ -365,7 +516,7 @@
           </div>
         </div>
 
-        <details>
+        <details class="opcionales">
           <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
           <div class="grid">
             <div class="field">
@@ -390,7 +541,13 @@
       <!-- BLOQUE 3: SEMANA DESPUÉS DEL ACUERDO -->
       <div class="card">
         <h2>3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
-        <p class="hint" style="margin-bottom: 12px;">Mira en tu App: <strong>Pagos → Recargos / Entregas</strong> de una semana posterior al cambio (ej. 7 al 13 dic).</p>
+
+        <div class="ocr-box">
+          <label for="img_post" class="ocr-label">📷 Subir captura de Pagos (con Recargos desplegado)</label>
+          <input type="file" id="img_post" accept="image/*" style="display:none;" />
+          <div class="ocr-status" id="status_ocr_post">Sube la captura correcta (con <strong>Recargos</strong> desplegado) para rellenar los campos solos, o escríbelos abajo.</div>
+        </div>
+
         <div class="grid">
           <div class="field">
             <label for="post_entregas">Entregas completadas *</label>
@@ -414,7 +571,7 @@
           </div>
         </div>
 
-        <details>
+        <details class="opcionales">
           <summary>+ Datos opcionales del correo de los lunes y km reales (recomendado)</summary>
           <div class="grid">
             <div class="field">
@@ -433,4 +590,280 @@
               <span class="hint">Correo lunes → Bloque RUO</span>
             </div>
           </div>
-        </
+        </details>
+      </div>
+
+      <div class="action-bar">
+        <button type="submit" class="btn" id="submitBtn">CALCULAR RESULTADO Y ENVIAR DATOS</button>
+      </div>
+    </form>
+
+    <!-- RESULTADOS -->
+    <div id="resultado" class="card">
+      <h2>Resultado de tu comparativa</h2>
+      <div id="veredictoBox" class="veredicto"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-title">Ingreso distancia por pedido (Antes → Ahora)</div>
+          <div class="kpi-val" id="kpiPedido">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Tu distancia media B→C por pedido ahora</div>
+          <div class="kpi-val" id="kpiDistancia">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Punto de inflexión de tu centro (B→C)</div>
+          <div class="kpi-val" id="kpiInflexion">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Diferencia equivalente a tus pedidos actuales</div>
+          <div class="kpi-val" id="kpiEquivalente">-</div>
+        </div>
+      </div>
+
+      <div id="absorcionBox" class="alerta-absorcion" style="display: none;"></div>
+      <div id="statusEnvio" class="status-envio"></div>
+    </div>
+
+    <footer>
+      Herramienta informativa y de análisis estadístico sindical. Los datos enviados se utilizan exclusivamente para elaborar el estudio colectivo de revisión salarial y de gastos de locomoción. No se almacenan imágenes.
+    </footer>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI-ESXvXFuBfqiS4hOE9d27kMIrxhStOxZ4sgIVFVESGQZfEt6U3VWpAuSdn93Q3OLPg/exec";
+
+    const TARIFAS_CENTROS = {
+      "Madrid Centro": {
+        "Motos / Coches": { pre: 0.48, post: 0.23 },
+        "Bici / Monopatín": { pre: 0.15, post: 0.05 }
+      },
+      "Madrid Norte": {
+        "Motos / Coches": { pre: 0.80, post: 0.46 },
+        "Bici / Monopatín": { pre: 0.24, post: 0.20 }
+      },
+      "Parla-Pinto": {
+        "Motos / Coches": { pre: 0.81, post: 0.37 },
+        "Bici / Monopatín": { pre: 0.11, post: 0.10 }
+      },
+      "Alcalá de Henares": {
+        "Motos / Coches": { pre: 0.25, post: 0.15 },
+        "Bici / Monopatín": { pre: 0.10, post: 0.10 }
+      },
+      "Móstoles-Alcorcón": {
+        "Motos / Coches": { pre: 0.00, post: 0.20 },
+        "Bici / Monopatín": { pre: 0.00, post: 0.10 }
+      },
+      "Getafe-Leganés": {
+        "Motos / Coches": { pre: 0.00, post: 0.20 },
+        "Bici / Monopatín": { pre: 0.00, post: 0.10 }
+      },
+      "Collado Villalba": {
+        "Motos / Coches": { pre: 0.23, post: 0.12 },
+        "Bici / Monopatín": { pre: 0.10, post: 0.10 }
+      }
+    };
+
+    function calcularPuntoInflexion(pre, post) {
+      if (pre <= post) return null;
+      return (1.5 * pre) / (pre - post);
+    }
+
+    function actualizarBannerTarifa() {
+      const centro = document.getElementById("centro").value;
+      const vehiculo = document.getElementById("vehiculo").value;
+      const t = TARIFAS_CENTROS[centro][vehiculo];
+
+      document.getElementById("tarifaBanner").innerHTML =
+        `Tarifa anterior en <strong>${centro} (${vehiculo})</strong>: <strong>${t.pre.toFixed(2)} €/km</strong> (Del Punto B al C &gt;1.5 km | max: 10 km) &rarr; Tarifa nueva: <strong>${t.post.toFixed(2)} €/km</strong> (Del Punto B al C, recorrido completo).`;
+    }
+
+    document.getElementById("centro").addEventListener("change", actualizarBannerTarifa);
+    document.getElementById("vehiculo").addEventListener("change", actualizarBannerTarifa);
+
+    // Función de lectura automática (OCR) con aviso si Recargos está cerrado
+    async function procesarCaptura(fileInputId, prefix, statusId) {
+      const input = document.getElementById(fileInputId);
+      const statusEl = document.getElementById(statusId);
+      if (!input.files || !input.files[0]) return;
+
+      const file = input.files[0];
+      statusEl.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo imagen... espera 2-3 segundos...</span>";
+
+      try {
+        const result = await Tesseract.recognize(file, 'spa');
+        const text = result.data.text;
+
+        const distMatch = text.match(/distancia[:\s]+(\d+[.,]\d+)\s*km[\s\S]{0,40}?EUR\s*(\d+[.,]\d+)/i);
+        const misionesMatch = text.match(/Misiones[\s\S]{0,30}?EUR\s*(\d+[.,]\d+)/i);
+        const entregasMatch = text.match(/(\d+)\s*completada/i);
+
+        let detectados = 0;
+        if (entregasMatch) {
+          document.getElementById(`${prefix}_entregas`).value = entregasMatch[1];
+          detectados++;
+        }
+        if (distMatch) {
+          document.getElementById(`${prefix}_km_bc`).value = distMatch[1].replace(",", ".");
+          document.getElementById(`${prefix}_eur_dist`).value = distMatch[2].replace(",", ".");
+          detectados += 2;
+        }
+        if (misionesMatch) {
+          document.getElementById(`${prefix}_misiones`).value = misionesMatch[1].replace(",", ".");
+          detectados++;
+        }
+
+        if (!distMatch && /Recargos/i.test(text)) {
+          statusEl.innerHTML = "<span style='color:#ef4444;'>❌ <strong>Captura incompleta:</strong> Has subido la pantalla con «Recargos» cerrado. Pulsa la flechita de Recargos en la App y vuelve a subir la captura.</span>";
+        } else if (detectados >= 3) {
+          statusEl.innerHTML = "<span style='color:#22c55e;'>✔ ¡Datos extraídos! Revisa que los números de abajo coincidan con tu captura.</span>";
+        } else {
+          statusEl.innerHTML = "<span style='color:#eab308;'>⚠️ Se leyeron algunos datos, pero revisa o completa manualmente los campos que falten.</span>";
+        }
+      } catch (err) {
+        statusEl.innerHTML = "<span style='color:#ef4444;'>No se pudo leer la imagen. Por favor, introduce los datos manualmente abajo.</span>";
+      }
+    }
+
+    document.getElementById("img_pre").addEventListener("change", () => procesarCaptura("img_pre", "pre", "status_ocr_pre"));
+    document.getElementById("img_post").addEventListener("change", () => procesarCaptura("img_post", "post", "status_ocr_post"));
+
+    function parseNum(id) {
+      const val = document.getElementById(id).value.trim().replace(",", ".");
+      if (!val) return 0;
+      const num = parseFloat(val);
+      return isNaN(num) ? 0 : num;
+    }
+
+    document.getElementById("calcForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const centro = document.getElementById("centro").value;
+      const vehiculo = document.getElementById("vehiculo").value;
+      const contrato = document.getElementById("contrato").value;
+      const alias = document.getElementById("alias").value.trim();
+
+      const preEntregas = parseNum("pre_entregas");
+      const preKmBc = parseNum("pre_km_bc");
+      const preEurDist = parseNum("pre_eur_dist");
+      const preMisiones = parseNum("pre_misiones");
+      const preKmReal = parseNum("pre_km_real");
+      const preSmiGl = parseNum("pre_smi_gl");
+      const preRuo = parseNum("pre_ruo");
+
+      const postEntregas = parseNum("post_entregas");
+      const postKmBc = parseNum("post_km_bc");
+      const postEurDist = parseNum("post_eur_dist");
+      const postMisiones = parseNum("post_misiones");
+      const postKmReal = parseNum("post_km_real");
+      const postSmiGl = parseNum("post_smi_gl");
+      const postRuo = parseNum("post_ruo");
+
+      const t = TARIFAS_CENTROS[centro][vehiculo];
+      const puntoInflexion = calcularPuntoInflexion(t.pre, t.post);
+
+      const eurPorPedidoPre = preEurDist / preEntregas;
+      const eurPorPedidoPost = postEurDist / postEntregas;
+      const diffPorPedido = eurPorPedidoPost - eurPorPedidoPre;
+      const diffEquivalenteSemanal = diffPorPedido * postEntregas;
+
+      const mediaBcPost = postKmBc / postEntregas;
+      const superaInflexion = puntoInflexion !== null && mediaBcPost > puntoInflexion;
+
+      let absorcionPost = "No indicado";
+      let textoAbsorcion = "";
+      if (postSmiGl > 0 && postRuo > 0) {
+        if (postRuo > postSmiGl) {
+          absorcionPost = "SÍ (RUO > SMI+GL)";
+          textoAbsorcion = `⚠️ <strong>Alerta de absorción detectada:</strong> En tu correo semanal, tu RUO (${postRuo.toFixed(2)} €) supera a la suma de SMI + Gastos de Locomoción (${postSmiGl.toFixed(2)} €). Como la empresa paga solo el bloque más alto, tus Gastos de Locomoción han quedado absorbidos dentro de tu producción variable.`;
+        } else {
+          absorcionPost = "NO (Cobró SMI+GL)";
+          textoAbsorcion = `ℹ️ En tu correo semanal cobraste el bloque SMI + Gastos de Locomoción (${postSmiGl.toFixed(2)} €) al ser superior a tu RUO (${postRuo.toFixed(2)} €).`;
+        }
+      }
+
+      const resDiv = document.getElementById("resultado");
+      const veredictoBox = document.getElementById("veredictoBox");
+      resDiv.style.display = "block";
+
+      if (diffPorPedido >= 0) {
+        veredictoBox.className = "veredicto positivo";
+        veredictoBox.innerHTML = `
+          <h3>✅ Has salido ligeramente por encima (+${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
+          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has pasado de cobrar <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+        `;
+      } else {
+        veredictoBox.className = "veredicto negativo";
+        veredictoBox.innerHTML = `
+          <h3>❌ Has perdido dinero con el cambio (${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
+          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has bajado de <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+        `;
+      }
+
+      document.getElementById("kpiPedido").textContent = `${eurPorPedidoPre.toFixed(3)} € → ${eurPorPedidoPost.toFixed(3)} €`;
+      document.getElementById("kpiDistancia").textContent = `${mediaBcPost.toFixed(2)} km / pedido`;
+      document.getElementById("kpiInflexion").textContent = puntoInflexion === null
+        ? "Siempre gana"
+        : `${puntoInflexion.toFixed(2)} km (${superaInflexion ? "Superado ⚠️" : "Por debajo"})`;
+      document.getElementById("kpiEquivalente").textContent = `${diffEquivalenteSemanal >= 0 ? "+" : ""}${diffEquivalenteSemanal.toFixed(2)} € / sem`;
+
+      const absBox = document.getElementById("absorcionBox");
+      if (textoAbsorcion) {
+        absBox.style.display = "block";
+        absBox.innerHTML = textoAbsorcion;
+      } else {
+        absBox.style.display = "none";
+      }
+
+      resDiv.scrollIntoView({ behavior: "smooth" });
+
+      const statusEnvio = document.getElementById("statusEnvio");
+      const btn = document.getElementById("submitBtn");
+
+      btn.disabled = true;
+      statusEnvio.textContent = "Guardando tus métricas anónimas para el estudio...";
+
+      const payload = {
+        alias: alias,
+        centro: centro,
+        vehiculo: vehiculo,
+        contrato: contrato,
+        pre_entregas: preEntregas,
+        pre_km_bc: preKmBc,
+        pre_eur_dist: preEurDist,
+        pre_misiones: preMisiones,
+        pre_km_real: preKmReal,
+        pre_smi_gl: preSmiGl,
+        pre_ruo: preRuo,
+        post_entregas: postEntregas,
+        post_km_bc: postKmBc,
+        post_eur_dist: postEurDist,
+        post_misiones: postMisiones,
+        post_km_real: postKmReal,
+        post_smi_gl: postSmiGl,
+        post_ruo: postRuo,
+        calc_media_bc_post: mediaBcPost.toFixed(2),
+        calc_punto_inflexion: puntoInflexion === null ? "N/A" : puntoInflexion.toFixed(2),
+        calc_supera_inflexion: puntoInflexion === null ? "NO" : (superaInflexion ? "SÍ" : "NO"),
+        calc_diff_pedido: diffPorPedido.toFixed(4),
+        calc_absorcion_post: absorcionPost
+      };
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        statusEnvio.innerHTML = "<strong style='color:#22c55e;'>✔ Datos enviados correctamente al estudio sindical. ¡Gracias por participar!</strong>";
+      } catch (error) {
+        statusEnvio.innerHTML = "<strong style='color:#ef4444;'>No se pudo conectar con la hoja de registro, pero tu cálculo es correcto.</strong>";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
