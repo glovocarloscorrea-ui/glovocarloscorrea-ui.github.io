@@ -176,6 +176,17 @@
       margin-bottom: 12px;
     }
 
+    .aviso-sin-pre {
+      display: none;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      color: #dcfce7;
+    }
+
     .ocr-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px dashed var(--blue);
@@ -342,6 +353,11 @@
       border-color: var(--red);
     }
 
+    .veredicto.neutro {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--blue);
+    }
+
     .veredicto h3 {
       font-size: 1.15rem;
       margin-bottom: 6px;
@@ -461,7 +477,7 @@
           <span>📖 Guía rápida: ¿Cómo hacer bien las capturas en la App? (Pulsa para abrir/cerrar)</span>
           <span>▼</span>
         </summary>
-        <p class="hint" style="margin-top: 8px; color: #e2e8f0;">
+        <p class="hint" id="guiaSubtitulo" style="margin-top: 8px; color: #e2e8f0;">
           Para que el lector automático funcione a la primera y no se mezclen tarifas, haz <strong>2 capturas</strong> siguiendo estos pasos:
         </p>
         <div class="pasos-grid">
@@ -478,7 +494,7 @@
             <img src="paso3-calendario.jpeg" alt="Paso 3: Icono calendario" loading="lazy" />
           </div>
           <div class="paso-item">
-            <div class="paso-num">4. Selecciona semana válida (Antes: ≤ 29 nov | Después: ≥ 7 dic)</div>
+            <div class="paso-num" id="paso4Texto">4. Selecciona semana válida (Antes: ≤ 29 nov | Después: ≥ 7 dic)</div>
             <img src="paso4-fechas.jpeg" alt="Paso 4: Seleccionar semana completa" loading="lazy" />
           </div>
           <div class="paso-item mal">
@@ -492,8 +508,13 @@
         </div>
       </details>
 
+      <!-- AVISO PARA CENTROS SIN MÉTRICAS PREVIAS -->
+      <div class="aviso-sin-pre" id="avisoSinPre">
+        ℹ️ En <strong id="nombreCentroSinPre">este centro</strong> la App no ofrecía visibilidad previa del desglose por distancia antes del acuerdo. <strong>Solo tienes que subir tu captura actual (a partir del 7 de diciembre)</strong> para registrar tus kilómetros medios y calcular tu rendimiento actual.
+      </div>
+
       <!-- BLOQUE 2: SEMANA ANTES DEL ACUERDO -->
-      <div class="card">
+      <div class="card" id="bloquePre">
         <h2>2. Semana ANTES del acuerdo <span class="badge badge-pre">Tarifa anterior</span></h2>
         
         <div class="regla-fechas">
@@ -552,11 +573,11 @@
       </div>
 
       <!-- BLOQUE 3: SEMANA DESPUÉS DEL ACUERDO -->
-      <div class="card">
-        <h2>3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
+      <div class="card" id="bloquePost">
+        <h2 id="tituloBloquePost">3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
 
         <div class="regla-fechas">
-          📅 <strong>Fechas válidas:</strong> A partir de la semana del <strong>7 al 13 de diciembre</strong> en adelante. <em>No uses la semana del 30 nov al 6 dic porque mezcla ambas tarifas.</em>
+          📅 <strong>Fechas válidas:</strong> A partir de la semana del <strong>7 al 13 de diciembre</strong> en adelante. <em>No uses semanas anteriores al 7 de diciembre.</em>
         </div>
 
         <div class="ocr-box">
@@ -622,7 +643,7 @@
 
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="kpi-title">Ingreso distancia por pedido (Antes → Ahora)</div>
+          <div class="kpi-title" id="kpiPedidoTitle">Ingreso distancia por pedido (Antes → Ahora)</div>
           <div class="kpi-val" id="kpiPedido">-</div>
         </div>
         <div class="kpi">
@@ -634,7 +655,7 @@
           <div class="kpi-val" id="kpiInflexion">-</div>
         </div>
         <div class="kpi">
-          <div class="kpi-title">Diferencia equivalente a tus pedidos actuales</div>
+          <div class="kpi-title" id="kpiEquivalenteTitle">Diferencia equivalente a tus pedidos actuales</div>
           <div class="kpi-val" id="kpiEquivalente">-</div>
         </div>
       </div>
@@ -650,6 +671,12 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI-ESXvXFuBfqiS4hOE9d27kMIrxhStOxZ4sgIVFVESGQZfEt6U3VWpAuSdn93Q3OLPg/exec";
+
+    const CENTROS_SIN_VISIBILIDAD_PRE = [
+      "Alcalá de Henares",
+      "Móstoles-Alcorcón",
+      "Getafe-Leganés"
+    ];
 
     const TARIFAS_CENTROS = {
       "Madrid Centro": {
@@ -697,8 +724,11 @@
       "dic": 11, "diciembre": 11
     };
 
+    function esCentroSinPre(centro) {
+      return CENTROS_SIN_VISIBILIDAD_PRE.includes(centro);
+    }
+
     function extraerRangoFechas(text) {
-      // Busca formato: "7 de dic - dom, 13 de dic" o "7 dic - 13 dic" y año opcional (2026 / 2027)
       const rangoRegex = /(\d{1,2})\s*(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\s*[-–—]\s*(?:[a-záéíóú]{2,4}[.,]?\s*)?(\d{1,2})\s*(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)/i;
       const match = text.match(rangoRegex);
       if (!match) return null;
@@ -712,7 +742,7 @@
       const mesFin = MESES_ES[mesFinStr];
       if (mesIni === undefined || mesFin === undefined) return null;
 
-      const yearMatch = text.match(/(202[5-9])/);
+      const yearMatch = text.match(/ (202[5-9]) /);
       const yearFin = yearMatch ? parseInt(yearMatch[1], 10) : 2026;
       const yearIni = (mesIni === 11 && mesFin === 0) ? yearFin - 1 : yearFin;
 
@@ -738,17 +768,43 @@
       return (1.5 * pre) / (pre - post);
     }
 
-    function actualizarBannerTarifa() {
+    function actualizarInterfazCentro() {
       const centro = document.getElementById("centro").value;
       const vehiculo = document.getElementById("vehiculo").value;
       const t = TARIFAS_CENTROS[centro][vehiculo];
+      const sinPre = esCentroSinPre(centro);
 
       document.getElementById("tarifaBanner").innerHTML =
         `Tarifa anterior en <strong>${centro} (${vehiculo})</strong>: <strong>${t.pre.toFixed(2)} €/km</strong> (Del Punto B al C &gt;1.5 km | max: 10 km) &rarr; Tarifa nueva: <strong>${t.post.toFixed(2)} €/km</strong> (Del Punto B al C, recorrido completo).`;
+
+      const bloquePre = document.getElementById("bloquePre");
+      const avisoSinPre = document.getElementById("avisoSinPre");
+      const tituloBloquePost = document.getElementById("tituloBloquePost");
+      const guiaSubtitulo = document.getElementById("guiaSubtitulo");
+      const paso4Texto = document.getElementById("paso4Texto");
+
+      const reqIds = ["pre_entregas", "pre_km_bc", "pre_eur_dist"];
+
+      if (sinPre) {
+        bloquePre.style.display = "none";
+        avisoSinPre.style.display = "block";
+        document.getElementById("nombreCentroSinPre").textContent = centro;
+        tituloBloquePost.innerHTML = `2. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span>`;
+        guiaSubtitulo.innerHTML = `Para que el lector automático funcione a la primera, haz <strong>1 captura</strong> de una semana completa a partir del 7 de diciembre siguiendo estos pasos:`;
+        paso4Texto.textContent = `4. Selecciona una semana completa a partir del 7 de diciembre`;
+        reqIds.forEach(id => document.getElementById(id).required = false);
+      } else {
+        bloquePre.style.display = "block";
+        avisoSinPre.style.display = "none";
+        tituloBloquePost.innerHTML = `3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span>`;
+        guiaSubtitulo.innerHTML = `Para que el lector automático funcione a la primera y no se mezclen tarifas, haz <strong>2 capturas</strong> siguiendo estos pasos:`;
+        paso4Texto.textContent = `4. Selecciona semana válida (Antes: ≤ 29 nov | Después: ≥ 7 dic)`;
+        reqIds.forEach(id => document.getElementById(id).required = true);
+      }
     }
 
-    document.getElementById("centro").addEventListener("change", actualizarBannerTarifa);
-    document.getElementById("vehiculo").addEventListener("change", actualizarBannerTarifa);
+    document.getElementById("centro").addEventListener("change", actualizarInterfazCentro);
+    document.getElementById("vehiculo").addEventListener("change", actualizarInterfazCentro);
 
     async function procesarCaptura(fileInputId, prefix, statusId) {
       const input = document.getElementById(fileInputId);
@@ -762,7 +818,6 @@
         const result = await Tesseract.recognize(file, 'spa');
         const text = result.data.text;
 
-        // 1. Validación estricta de fechas de la captura
         const rango = extraerRangoFechas(text);
         const limitePreFin = new Date(2026, 10, 29, 23, 59, 59); // 29 de noviembre de 2026
         const limitePostIni = new Date(2026, 11, 7, 0, 0, 0);   // 7 de diciembre de 2026
@@ -782,7 +837,6 @@
           }
         }
 
-        // 2. Extracción de métricas
         const bloqueDistMatch = text.match(/distancia[\s\S]{0,90}?(?=Misiones|Propina|Entregas|$)/i);
         let kmVal = null;
         let eurDistVal = null;
@@ -860,14 +914,15 @@
       const vehiculo = document.getElementById("vehiculo").value;
       const contrato = document.getElementById("contrato").value;
       const alias = document.getElementById("alias").value.trim();
+      const sinPre = esCentroSinPre(centro);
 
-      const preEntregas = parseNum("pre_entregas");
-      const preKmBc = parseNum("pre_km_bc");
-      const preEurDist = parseNum("pre_eur_dist");
-      const preMisiones = parseNum("pre_misiones");
-      const preKmReal = parseNum("pre_km_real");
-      const preSmiGl = parseNum("pre_smi_gl");
-      const preRuo = parseNum("pre_ruo");
+      const preEntregas = sinPre ? 0 : parseNum("pre_entregas");
+      const preKmBc = sinPre ? 0 : parseNum("pre_km_bc");
+      const preEurDist = sinPre ? 0 : parseNum("pre_eur_dist");
+      const preMisiones = sinPre ? 0 : parseNum("pre_misiones");
+      const preKmReal = sinPre ? 0 : parseNum("pre_km_real");
+      const preSmiGl = sinPre ? 0 : parseNum("pre_smi_gl");
+      const preRuo = sinPre ? 0 : parseNum("pre_ruo");
 
       const postEntregas = parseNum("post_entregas");
       const postKmBc = parseNum("post_km_bc");
@@ -880,13 +935,22 @@
       const t = TARIFAS_CENTROS[centro][vehiculo];
       const puntoInflexion = calcularPuntoInflexion(t.pre, t.post);
 
-      const eurPorPedidoPre = preEurDist / preEntregas;
       const eurPorPedidoPost = postEurDist / postEntregas;
-      const diffPorPedido = eurPorPedidoPost - eurPorPedidoPre;
-      const diffEquivalenteSemanal = diffPorPedido * postEntregas;
-
       const mediaBcPost = postKmBc / postEntregas;
       const superaInflexion = puntoInflexion !== null && mediaBcPost > puntoInflexion;
+
+      let eurPorPedidoPre = 0;
+      let diffPorPedido = 0;
+      let diffEquivalenteSemanal = 0;
+
+      if (!sinPre && preEntregas > 0) {
+        eurPorPedidoPre = preEurDist / preEntregas;
+        diffPorPedido = eurPorPedidoPost - eurPorPedidoPre;
+        diffEquivalenteSemanal = diffPorPedido * postEntregas;
+      } else if (t.pre === 0) {
+        diffPorPedido = eurPorPedidoPost;
+        diffEquivalenteSemanal = postEurDist;
+      }
 
       let absorcionPost = "No indicado";
       let textoAbsorcion = "";
@@ -904,26 +968,55 @@
       const veredictoBox = document.getElementById("veredictoBox");
       resDiv.style.display = "block";
 
-      if (diffPorPedido >= 0) {
-        veredictoBox.className = "veredicto positivo";
-        veredictoBox.innerHTML = `
-          <h3>✅ Has salido ligeramente por encima (+${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
-          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has pasado de cobrar <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
-        `;
+      if (sinPre) {
+        if (t.pre === 0) {
+          veredictoBox.className = "veredicto positivo";
+          veredictoBox.innerHTML = `
+            <h3>✅ Has sumado +${postEurDist.toFixed(2)} € en concepto de distancia esta semana</h3>
+            <p>En <strong>${centro}</strong> antes se cobraba <strong>0.00 €/km</strong> por distancia. Con la nueva tarifa estás percibiendo <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> con una media de <strong>${mediaBcPost.toFixed(2)} km B→C</strong> por entrega.</p>
+          `;
+          document.getElementById("kpiPedidoTitle").textContent = "Ingreso distancia por pedido (Ahora)";
+          document.getElementById("kpiPedido").textContent = `0.000 € → ${eurPorPedidoPost.toFixed(3)} €`;
+          document.getElementById("kpiEquivalenteTitle").textContent = "Ingreso total por distancia en la semana";
+          document.getElementById("kpiEquivalente").textContent = `+${postEurDist.toFixed(2)} € / sem`;
+        } else {
+          // Alcalá de Henares (tenía tarifa previa 0.25/0.10 pero sin visibilidad en App)
+          veredictoBox.className = "veredicto neutro";
+          veredictoBox.innerHTML = `
+            <h3>📊 Métricas registradas para ${centro} (${eurPorPedidoPost.toFixed(3)} €/pedido actual)</h3>
+            <p>Al no existir desglose previo de kilómetros en la App en <strong>${centro}</strong>, hemos registrado tu media actual de <strong>${mediaBcPost.toFixed(2)} km B→C por pedido</strong> (${postEurDist.toFixed(2)} € en ${postEntregas} entregas) para auditar si superas el umbral de rentabilidad de tu centro.</p>
+          `;
+          document.getElementById("kpiPedidoTitle").textContent = "Ingreso distancia por pedido (Ahora)";
+          document.getElementById("kpiPedido").textContent = `${eurPorPedidoPost.toFixed(3)} € / pedido`;
+          document.getElementById("kpiEquivalenteTitle").textContent = "Total distancia cobrado en la semana";
+          document.getElementById("kpiEquivalente").textContent = `${postEurDist.toFixed(2)} € / sem`;
+        }
       } else {
-        veredictoBox.className = "veredicto negativo";
-        veredictoBox.innerHTML = `
-          <h3>❌ Has perdido dinero con el cambio (${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
-          <p>Normalizando por número de entregas en <strong>${centro}</strong>, has bajado de <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
-        `;
+        document.getElementById("kpiPedidoTitle").textContent = "Ingreso distancia por pedido (Antes → Ahora)";
+        document.getElementById("kpiEquivalenteTitle").textContent = "Diferencia equivalente a tus pedidos actuales";
+
+        if (diffPorPedido >= 0) {
+          veredictoBox.className = "veredicto positivo";
+          veredictoBox.innerHTML = `
+            <h3>✅ Has salido ligeramente por encima (+${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
+            <p>Normalizando por número de entregas en <strong>${centro}</strong>, has pasado de cobrar <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+          `;
+        } else {
+          veredictoBox.className = "veredicto negativo";
+          veredictoBox.innerHTML = `
+            <h3>❌ Has perdido dinero con el cambio (${diffEquivalenteSemanal.toFixed(2)} € en la semana)</h3>
+            <p>Normalizando por número de entregas en <strong>${centro}</strong>, has bajado de <strong>${eurPorPedidoPre.toFixed(3)} €/pedido</strong> a <strong>${eurPorPedidoPost.toFixed(3)} €/pedido</strong> en distancia.</p>
+          `;
+        }
+
+        document.getElementById("kpiPedido").textContent = `${eurPorPedidoPre.toFixed(3)} € → ${eurPorPedidoPost.toFixed(3)} €`;
+        document.getElementById("kpiEquivalente").textContent = `${diffEquivalenteSemanal >= 0 ? "+" : ""}${diffEquivalenteSemanal.toFixed(2)} € / sem`;
       }
 
-      document.getElementById("kpiPedido").textContent = `${eurPorPedidoPre.toFixed(3)} € → ${eurPorPedidoPost.toFixed(3)} €`;
       document.getElementById("kpiDistancia").textContent = `${mediaBcPost.toFixed(2)} km / pedido`;
       document.getElementById("kpiInflexion").textContent = puntoInflexion === null
         ? "Siempre gana"
         : `${puntoInflexion.toFixed(2)} km (${superaInflexion ? "Superado ⚠️" : "Por debajo"})`;
-      document.getElementById("kpiEquivalente").textContent = `${diffEquivalenteSemanal >= 0 ? "+" : ""}${diffEquivalenteSemanal.toFixed(2)} € / sem`;
 
       const absBox = document.getElementById("absorcionBox");
       if (textoAbsorcion) {
@@ -946,13 +1039,13 @@
         centro: centro,
         vehiculo: vehiculo,
         contrato: contrato,
-        pre_entregas: preEntregas,
-        pre_km_bc: preKmBc,
-        pre_eur_dist: preEurDist,
-        pre_misiones: preMisiones,
-        pre_km_real: preKmReal,
-        pre_smi_gl: preSmiGl,
-        pre_ruo: preRuo,
+        pre_entregas: sinPre ? "Sin visibilidad App" : preEntregas,
+        pre_km_bc: sinPre ? "Sin visibilidad App" : preKmBc,
+        pre_eur_dist: sinPre ? "Sin visibilidad App" : preEurDist,
+        pre_misiones: sinPre ? "Sin visibilidad App" : preMisiones,
+        pre_km_real: sinPre ? "" : preKmReal,
+        pre_smi_gl: sinPre ? "" : preSmiGl,
+        pre_ruo: sinPre ? "" : preRuo,
         post_entregas: postEntregas,
         post_km_bc: postKmBc,
         post_eur_dist: postEurDist,
@@ -963,7 +1056,7 @@
         calc_media_bc_post: mediaBcPost.toFixed(2),
         calc_punto_inflexion: puntoInflexion === null ? "N/A" : puntoInflexion.toFixed(2),
         calc_supera_inflexion: puntoInflexion === null ? "NO" : (superaInflexion ? "SÍ" : "NO"),
-        calc_diff_pedido: diffPorPedido.toFixed(4),
+        calc_diff_pedido: (sinPre && t.pre > 0) ? "N/A (Sin previo)" : diffPorPedido.toFixed(4),
         calc_absorcion_post: absorcionPost
       };
 
