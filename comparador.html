@@ -166,6 +166,16 @@
       background: #000;
     }
 
+    .regla-fechas {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      color: #fef08a;
+      margin-bottom: 12px;
+    }
+
     .ocr-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px dashed var(--blue);
@@ -198,7 +208,7 @@
     }
 
     .ocr-status {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -452,7 +462,7 @@
           <span>▼</span>
         </summary>
         <p class="hint" style="margin-top: 8px; color: #e2e8f0;">
-          Para que el lector automático funcione a la primera, haz <strong>2 capturas</strong> (una de una semana antes del cambio y otra de una semana después) siguiendo estos pasos:
+          Para que el lector automático funcione a la primera y no se mezclen tarifas, haz <strong>2 capturas</strong> siguiendo estos pasos:
         </p>
         <div class="pasos-grid">
           <div class="paso-item">
@@ -468,7 +478,7 @@
             <img src="paso3-calendario.jpeg" alt="Paso 3: Icono calendario" loading="lazy" />
           </div>
           <div class="paso-item">
-            <div class="paso-num">4. Selecciona de lunes a domingo y pulsa «Seleccionar fecha»</div>
+            <div class="paso-num">4. Selecciona semana válida (Antes: ≤ 29 nov | Después: ≥ 7 dic)</div>
             <img src="paso4-fechas.jpeg" alt="Paso 4: Seleccionar semana completa" loading="lazy" />
           </div>
           <div class="paso-item mal">
@@ -486,10 +496,14 @@
       <div class="card">
         <h2>2. Semana ANTES del acuerdo <span class="badge badge-pre">Tarifa anterior</span></h2>
         
+        <div class="regla-fechas">
+          📅 <strong>Fechas válidas:</strong> Semana del <strong>23 al 29 de noviembre</strong> o cualquier semana anterior. <em>No uses la semana del 30 nov al 6 dic porque mezcla ambas tarifas.</em>
+        </div>
+
         <div class="ocr-box">
           <label for="img_pre" class="ocr-label">📷 Subir captura de Pagos (con Recargos desplegado)</label>
           <input type="file" id="img_pre" accept="image/*" style="display:none;" />
-          <div class="ocr-status" id="status_ocr_pre">Sube la captura correcta (con <strong>Recargos</strong> desplegado) para rellenar los campos solos, o escríbelos abajo.</div>
+          <div class="ocr-status" id="status_ocr_pre">Sube la captura correcta (con <strong>Recargos</strong> desplegado y fecha ≤ 29 nov) para rellenar los campos solos.</div>
         </div>
 
         <div class="grid">
@@ -541,10 +555,14 @@
       <div class="card">
         <h2>3. Semana DESPUÉS del acuerdo <span class="badge badge-post">Tarifa nueva</span></h2>
 
+        <div class="regla-fechas">
+          📅 <strong>Fechas válidas:</strong> A partir de la semana del <strong>7 al 13 de diciembre</strong> en adelante. <em>No uses semanas anteriores al 7 de diciembre.</em>
+        </div>
+
         <div class="ocr-box">
           <label for="img_post" class="ocr-label">📷 Subir captura de Pagos (con Recargos desplegado)</label>
           <input type="file" id="img_post" accept="image/*" style="display:none;" />
-          <div class="ocr-status" id="status_ocr_post">Sube la captura correcta (con <strong>Recargos</strong> desplegado) para rellenar los campos solos, o escríbelos abajo.</div>
+          <div class="ocr-status" id="status_ocr_post">Sube la captura correcta (con <strong>Recargos</strong> desplegado y fecha ≥ 7 dic) para rellenar los campos solos.</div>
         </div>
 
         <div class="grid">
@@ -664,6 +682,57 @@
       }
     };
 
+    const MESES_ES = {
+      "ene": 0, "enero": 0,
+      "feb": 1, "febrero": 1,
+      "mar": 2, "marzo": 2,
+      "abr": 3, "abril": 3,
+      "may": 4, "mayo": 4,
+      "jun": 5, "junio": 5,
+      "jul": 6, "julio": 6,
+      "ago": 7, "agosto": 7,
+      "sep": 8, "sept": 8, "septiembre": 8,
+      "oct": 9, "octubre": 9,
+      "nov": 10, "noviembre": 10,
+      "dic": 11, "diciembre": 11
+    };
+
+    function extraerRangoFechas(text) {
+      // Busca formato: "7 de dic - dom, 13 de dic" o "7 dic - 13 dic" y año opcional (2026 / 2027)
+      const rangoRegex = /(\d{1,2})\s*(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\s*[-–—]\s*(?:[a-záéíóú]{2,4}[.,]?\s*)?(\d{1,2})\s*(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)/i;
+      const match = text.match(rangoRegex);
+      if (!match) return null;
+
+      const diaIni = parseInt(match[1], 10);
+      const mesIniStr = match[2].toLowerCase().substring(0, 3);
+      const diaFin = parseInt(match[3], 10);
+      const mesFinStr = match[4].toLowerCase().substring(0, 3);
+
+      const mesIni = MESES_ES[mesIniStr];
+      const mesFin = MESES_ES[mesFinStr];
+      if (mesIni === undefined || mesFin === undefined) return null;
+
+      const yearMatch = text.match(/(202[5-9])/);
+      const yearFin = yearMatch ? parseInt(yearMatch[1], 10) : 2026;
+      const yearIni = (mesIni === 11 && mesFin === 0) ? yearFin - 1 : yearFin;
+
+      const fechaIni = new Date(yearIni, mesIni, diaIni, 0, 0, 0);
+      const fechaFin = new Date(yearFin, mesFin, diaFin, 23, 59, 59);
+
+      return {
+        inicio: fechaIni,
+        fin: fechaFin,
+        texto: `${diaIni} ${mesIniStr} - ${diaFin} ${mesFinStr} ${yearFin}`
+      };
+    }
+
+    function limpiarCamposBloque(prefix) {
+      document.getElementById(`${prefix}_entregas`).value = "";
+      document.getElementById(`${prefix}_km_bc`).value = "";
+      document.getElementById(`${prefix}_eur_dist`).value = "";
+      document.getElementById(`${prefix}_misiones`).value = "";
+    }
+
     function calcularPuntoInflexion(pre, post) {
       if (pre <= post) return null;
       return (1.5 * pre) / (pre - post);
@@ -687,12 +756,33 @@
       if (!input.files || !input.files[0]) return;
 
       const file = input.files[0];
-      statusEl.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo imagen... espera 2-3 segundos...</span>";
+      statusEl.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo imagen y verificando fechas... espera 2-3 segundos...</span>";
 
       try {
         const result = await Tesseract.recognize(file, 'spa');
         const text = result.data.text;
 
+        // 1. Validación estricta de fechas de la captura
+        const rango = extraerRangoFechas(text);
+        const limitePreFin = new Date(2026, 10, 29, 23, 59, 59); // 29 de noviembre de 2026
+        const limitePostIni = new Date(2026, 11, 7, 0, 0, 0);   // 7 de diciembre de 2026
+
+        if (rango) {
+          if (prefix === "pre" && rango.fin > limitePreFin) {
+            limpiarCamposBloque(prefix);
+            input.value = "";
+            statusEl.innerHTML = `<span style='color:#ef4444;'>❌ <strong>Fecha no válida para «Antes del acuerdo» (${rango.texto}):</strong> Has subido una captura posterior al 29 de noviembre (donde las tarifas están mezcladas o ya es tarifa nueva). Por favor, sube la semana del <strong>23 al 29 de noviembre</strong> o anterior.</span>`;
+            return;
+          }
+          if (prefix === "post" && rango.inicio < limitePostIni) {
+            limpiarCamposBloque(prefix);
+            input.value = "";
+            statusEl.innerHTML = `<span style='color:#ef4444;'>❌ <strong>Fecha no válida para «Después del acuerdo» (${rango.texto}):</strong> Debes subir una semana completa a partir del <strong>7 de diciembre</strong> (ej. 7 al 13 de dic) para evitar mezcla de tarifas.</span>`;
+            return;
+          }
+        }
+
+        // 2. Extracción de métricas
         const bloqueDistMatch = text.match(/distancia[\s\S]{0,90}?(?=Misiones|Propina|Entregas|$)/i);
         let kmVal = null;
         let eurDistVal = null;
@@ -739,12 +829,14 @@
           detectados++;
         }
 
+        const infoFechaOk = rango ? ` (Semana validada: <strong>${rango.texto}</strong>)` : " <em>(No se pudo leer la fecha arriba; confirma que cumple el rango indicado)</em>";
+
         if (!kmVal && !eurDistVal && /Recargos/i.test(text)) {
           statusEl.innerHTML = "<span style='color:#ef4444;'>❌ <strong>Captura incompleta:</strong> Has subido la pantalla con «Recargos» cerrado. Pulsa la flechita de Recargos en la App y vuelve a subir la captura.</span>";
         } else if (detectados >= 3) {
-          statusEl.innerHTML = "<span style='color:#22c55e;'>✔ ¡Datos extraídos! Revisa que los números de abajo coincidan con tu captura.</span>";
+          statusEl.innerHTML = `<span style='color:#22c55e;'>✔ ¡Datos extraídos!${infoFechaOk}. Revisa que los números de abajo coincidan con tu captura.</span>`;
         } else {
-          statusEl.innerHTML = "<span style='color:#eab308;'>⚠️ Se leyeron algunos datos, pero revisa o completa manualmente los campos que falten.</span>";
+          statusEl.innerHTML = `<span style='color:#eab308;'>⚠️ Se leyeron algunos datos${infoFechaOk}, pero revisa o completa manualmente los campos que falten.</span>`;
         }
       } catch (err) {
         statusEl.innerHTML = "<span style='color:#ef4444;'>No se pudo leer la imagen. Por favor, introduce los datos manualmente abajo.</span>";
