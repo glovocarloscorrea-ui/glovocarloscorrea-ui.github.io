@@ -139,6 +139,23 @@
       color: var(--muted);
     }
 
+    .debug-box {
+      display: none;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
     .grid-form {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -389,6 +406,7 @@
           <label for="pdfInput" class="pdf-label">📄 Subir PDF del correo de métricas de los lunes</label>
           <input type="file" id="pdfInput" accept="application/pdf" style="display:none;" />
           <div class="pdf-status" id="pdfStatus">No se sube ni se guarda ningún archivo en ningún servidor: todo se calcula en tu propio navegador.</div>
+          <div class="debug-box" id="debugBox"></div>
         </div>
 
         <div class="grid-form">
@@ -455,7 +473,6 @@
       <div id="veredictoBox" class="veredicto"></div>
 
       <div class="side-by-side">
-        <!-- IZQUIERDA: LO QUE SUBIÓ DEL CORREO -->
         <div class="panel panel-glovo">
           <h3>
             <span>Resumen subido (Glovo)</span>
@@ -464,7 +481,6 @@
           <div id="colGlovo"></div>
         </div>
 
-        <!-- DERECHA: CÁLCULOS REALES -->
         <div class="panel panel-real">
           <h3>
             <span>Auditoría real (Convenio)</span>
@@ -510,7 +526,7 @@
 
     function extraerLineasVisuales(contentItems) {
       const filas = [];
-      const toleranciaY = 6;
+      const toleranciaY = 12;
 
       for (const item of contentItems) {
         const str = item.str ? item.str.trim() : "";
@@ -537,9 +553,11 @@
     document.getElementById("pdfInput").addEventListener("change", async function(e) {
       const file = e.target.files[0];
       const status = document.getElementById("pdfStatus");
+      const debugBox = document.getElementById("debugBox");
       if (!file) return;
 
       status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
+      debugBox.style.display = "none";
 
       try {
         const arrayBuffer = await file.arrayBuffer();
@@ -555,16 +573,16 @@
 
         const fullText = todasLasLineas.join("\n");
 
-        const horas = extraerValor(fullText, /Horas trabajadas[^\d]{0,20}([\d.,]+)/i);
-        const tarifaSmi = extraerValor(fullText, /Horas trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
-        const direcciones = extraerValor(fullText, /Precio por direcciones[^\d]{0,20}([\d.,]+)\s*€/i);
-        const espera = extraerValor(fullText, /Tiempo de espera(?!\s*excesiva)[^\d]{0,20}([\d.,]+)\s*€/i);
-        const sobrepeso = extraerValor(fullText, /exceso de peso[^\d]{0,20}([\d.,]+)\s*€/i);
-        const distancia = extraerValor(fullText, /Distancia\s+Recogida[-–—\s]*entrega[^\d]{0,20}([\d.,]+)\s*€/i);
-        const peligrosidad = extraerValor(fullText, /Peligrosidad[^\d]{0,20}([\d.,]+)\s*€/i);
-        const retos = extraerValor(fullText, /\bRetos\b[^\d]{0,20}([\d.,]+)\s*€/i);
-        const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[^\d]{0,20}([\d.,]+)\s*€/i);
-        const glcCorreo = extraerValor(fullText, /Gastos de locomoci[oó]n[^\d]{0,20}([\d.,]+)\s*€/i);
+        const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
+        const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
+        const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const peligrosidad = extraerValor(fullText, /Peligrosidad[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
+        const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
 
         let encontrados = 0;
         const map = {
@@ -591,10 +609,14 @@
           status.innerHTML = `<span style='color:#22c55e;'>✔ PDF leído correctamente (${encontrados} campos rellenados). Revisa los números y pulsa analizar.</span>`;
           ejecutarCalculo();
         } else {
-          status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos. Completa manualmente los que falten y pulsa analizar.</span>`;
+          status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos. Mira el texto leído abajo (diagnóstico):</span>`;
+          debugBox.style.display = "block";
+          debugBox.textContent = fullText.trim()
+            ? fullText.slice(0, 1500)
+            : "(El PDF no contiene texto seleccionable; es una imagen escaneada)";
         }
       } catch (err) {
-        status.innerHTML = "<span style='color:#ef4444;'>❌ No se pudo leer el PDF. Puedes introducir los importes manualmente abajo.</span>";
+        status.innerHTML = "<span style='color:#ef4444;'>❌ Error al leer el PDF: " + err.message + "</span>";
       }
     });
 
