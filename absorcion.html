@@ -670,11 +670,11 @@
 
     // Tabla de sesgo poblacional (artículo 30 del Convenio Colectivo de Mensajería)
     const TRAMOS_POBLACION = [
-      { precio: 1.67, label: "Más de 1.500.000 habitantes" },
-      { precio: 1.25, label: "De 501.001 a 1.500.000 habitantes" },
-      { precio: 1.15, label: "De 301.001 a 500.000 habitantes" },
-      { precio: 1.03, label: "De 150.001 a 300.000 habitantes" },
-      { precio: 0.97, label: "Menos de 150.001 habitantes" }
+      { precio: 1.67, label: "más de 1.500.000 habitantes" },
+      { precio: 1.25, label: "501.001 a 1.500.000 habitantes" },
+      { precio: 1.15, label: "301.001 a 500.000 habitantes" },
+      { precio: 1.03, label: "150.001 a 300.000 habitantes" },
+      { precio: 0.97, label: "menos de 150.001 habitantes" }
     ];
 
     function detectarTramoPoblacion(precioDir) {
@@ -916,7 +916,7 @@
 
       const ruoSinGlc = ruoReal - glcUsado;
       const diferenciaSmi = ruoSinGlc - smi;
-      const incentivosGenerados = retos + distancia;
+      const incentivosGenerados = retos + distancia + peligrosidad;
 
       let huecoSmi = 0;
       let absorbido = 0;
@@ -944,8 +944,8 @@
       } else if (absorbido > 0) {
         veredictoBox.className = "veredicto alerta";
         veredictoBox.innerHTML = `
-          <h3>⚠️ Absorción detectada: te absorben ${fmt(absorbido)} de tus incentivos</h3>
-          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) queda <strong>${fmt(huecoSmi)}</strong> por debajo del SMI (<strong>${fmt(smi)}</strong>). De los <strong>${fmt(incentivosGenerados)}</strong> que generaste en retos y distancia, la empresa usa <strong>${fmt(absorbido)}</strong> para tapar ese hueco y en nómina solo llegarían <strong>${fmt(incentivoNetoNomina)}</strong>.</p>
+          <h3>⚠️ Absorción detectada: te quitarán ${fmt(absorbido)} de tus incentivos</h3>
+          <p>Tu RUO es de <strong>${fmt(ruoSinGlc)}</strong> y tu SMI es de <strong>${fmt(smi)}</strong>. Hay una diferencia por completar de <strong>${fmt(huecoSmi)}</strong>, por lo que la empresa utilizará <strong>${fmt(absorbido)}</strong> de tus incentivos <em>(retos, incentivo de distancia y peligrosidad)</em> para completar esa diferencia.</p>
         `;
       } else {
         veredictoBox.className = "veredicto info";
@@ -1009,7 +1009,7 @@
             diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
             diferenciaSmi < 0 ? "danger" : "success"
           )}
-          ${row("Incentivos generados (Retos + Distancia)", fmt(incentivosGenerados))}
+          ${row("Incentivos generados (Retos + Distancia + Peligrosidad)", fmt(incentivosGenerados))}
           ${row("Absorbido para tapar el hueco", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : "")}
           ${row("Incentivo neto real a nómina", fmt(incentivoNetoNomina), "highlight " + (incentivoNetoNomina > 0 ? "success" : "warn"))}
           ${diferenciaSmi < 0 ? row("Complemento SMI restante a cargo de Glovo", fmt(complementoEmpresa)) : ""}
