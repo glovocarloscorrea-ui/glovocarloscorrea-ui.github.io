@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoría de Nómina y Absorción | Sección Sindical</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-hover: #ca8a04;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --input-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .nav-link {
+      font-size: 0.85rem;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .nav-link:hover {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding: 20px 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .pdf-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed var(--blue);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pdf-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+      border: 1px solid var(--blue);
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .pdf-label:hover {
+      background: rgba(56, 189, 248, 0.32);
+    }
+
+    .pdf-status {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    input {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 4px;
+      margin-top: 6px;
+    }
+
+    .action-bar {
+      margin-top: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    /* VISTA LADO A LADO */
+    #resultadoSection {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .veredicto {
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border-left: 5px solid;
+    }
+
+    .veredicto.alerta {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: var(--red);
+    }
+
+    .veredicto.ok {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--green);
+    }
+
+    .veredicto.info {
+      background: rgba(234, 179, 8, 0.12);
+      border-color: var(--accent);
+    }
+
+    .veredicto h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .side-by-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .side-by-side {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .panel.panel-glovo {
+      border-top: 4px solid var(--blue);
+    }
+
+    .panel.panel-real {
+      border-top: 4px solid var(--accent);
+    }
+
+    .panel h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-blue {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--blue);
+    }
+
+    .badge-yellow {
+      background: rgba(234, 179, 8, 0.18);
+      color: var(--accent);
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.7);
+      font-size: 0.9rem;
+      gap: 10px;
+    }
+
+    .row-item:last-child {
+      border-bottom: none;
+    }
+
+    .row-item .label-col {
+      color: #cbd5e1;
+    }
+
+    .row-item .val-col {
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .row-item.highlight {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 9px 8px;
+      border-radius: 6px;
+      border-bottom: none;
+      margin: 6px 0;
+    }
+
+    .row-item.danger .val-col {
+      color: var(--red);
+    }
+
+    .row-item.success .val-col {
+      color: var(--green);
+    }
+
+    .row-item.warn .val-col {
+      color: var(--accent);
+    }
+
+    .nota-legal {
+      margin-top: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 22px;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="comparador.html" class="nav-link">← Ir al Comparador de Distancia</a>
+    </div>
+
+    <header>
+      <h1>Auditoría de Nómina y Absorción</h1>
+      <p>Sube el PDF del resumen semanal que envía Glovo los lunes (o introduce los datos a mano) para ver <strong>lado a lado</strong> lo que muestra la empresa frente a la <strong>RUO real, los GLC de convenio y la absorción de tus retos e incentivos</strong>.</p>
+    </header>
+
+    <form id="auditForm">
+      <div class="card">
+        <h2>1. Sube tu resumen semanal (PDF) o completa los datos</h2>
+
+        <div class="pdf-box">
+          <label for="pdfInput" class="pdf-label">📄 Subir PDF del correo de métricas de los lunes</label>
+          <input type="file" id="pdfInput" accept="application/pdf" style="display:none;" />
+          <div class="pdf-status" id="pdfStatus">No se sube ni se guarda ningún archivo en ningún servidor: todo se calcula en tu propio navegador.</div>
+        </div>
+
+        <div class="grid-form">
+          <div class="section-divider">Jornada y SMI</div>
+          <div class="field">
+            <label for="horas">Horas trabajadas *</label>
+            <input type="text" inputmode="decimal" id="horas" placeholder="Ej. 39.19" required />
+            <span class="hint">Del correo: Métricas → Horas trabajadas</span>
+          </div>
+          <div class="field">
+            <label for="tarifa_smi">Valor hora SMI (€/h)</label>
+            <input type="text" inputmode="decimal" id="tarifa_smi" value="8.65" />
+            <span class="hint">Por defecto 8.65 €/h según el resumen semanal</span>
+          </div>
+
+          <div class="section-divider">Las 3 variables de la RUO real (Convenio)</div>
+          <div class="field">
+            <label for="direcciones">Precio por direcciones (€) *</label>
+            <input type="text" inputmode="decimal" id="direcciones" placeholder="Ej. 170.98" required />
+          </div>
+          <div class="field">
+            <label for="espera">Tiempo de espera (€) *</label>
+            <input type="text" inputmode="decimal" id="espera" placeholder="Ej. 27.87" required />
+          </div>
+          <div class="field">
+            <label for="sobrepeso">Pedidos con exceso de peso (€)</label>
+            <input type="text" inputmode="decimal" id="sobrepeso" placeholder="Ej. 3.32" value="0" />
+          </div>
+
+          <div class="section-divider">Otros conceptos que Glovo mezcla en el correo</div>
+          <div class="field">
+            <label for="distancia">Distancia Recogida-entrega (€)</label>
+            <input type="text" inputmode="decimal" id="distancia" placeholder="Ej. 16.84" value="0" />
+          </div>
+          <div class="field">
+            <label for="retos">Retos / Misiones (€)</label>
+            <input type="text" inputmode="decimal" id="retos" placeholder="Ej. 0.00" value="0" />
+          </div>
+          <div class="field">
+            <label for="peligrosidad">Peligrosidad (€)</label>
+            <input type="text" inputmode="decimal" id="peligrosidad" placeholder="Ej. 10.12" value="0" />
+          </div>
+
+          <div class="section-divider">Totales que muestra el correo (opcional, para cotejar)</div>
+          <div class="field">
+            <label for="glc_correo">Gastos de locomoción según correo (€)</label>
+            <input type="text" inputmode="decimal" id="glc_correo" placeholder="Ej. 44.86" />
+          </div>
+          <div class="field">
+            <label for="ruo_correo">TOTAL RUO según correo (€)</label>
+            <input type="text" inputmode="decimal" id="ruo_correo" placeholder="Ej. 229.33" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="submit" class="btn">ANALIZAR RUO REAL, GLC Y ABSORCIÓN</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- RESULTADO LADO A LADO -->
+    <div id="resultadoSection" class="card">
+      <h2>2. Comparativa lado a lado</h2>
+      <div id="veredictoBox" class="veredicto"></div>
+
+      <div class="side-by-side">
+        <!-- IZQUIERDA: LO QUE SUBIÓ DEL CORREO -->
+        <div class="panel panel-glovo">
+          <h3>
+            <span>Resumen subido (Glovo)</span>
+            <span class="badge badge-blue">Datos del PDF</span>
+          </h3>
+          <div id="colGlovo"></div>
+        </div>
+
+        <!-- DERECHA: CÁLCULOS REALES -->
+        <div class="panel panel-real">
+          <h3>
+            <span>Auditoría real (Convenio)</span>
+            <span class="badge badge-yellow">Cálculo limpio</span>
+          </h3>
+          <div id="colReal"></div>
+        </div>
+      </div>
+
+      <div class="nota-legal">
+        <strong>Base normativa de referencia:</strong> cálculo realizado conforme a la estructura salarial del Convenio Colectivo Estatal de Empresas de Mensajería (artículos 30, 31 y 32: RUO, garantía mínima referenciada al SMI y gastos de locomoción con fórmula <code>((RUO × 0,91) / 0,78) × 0,19</code>) y el artículo 26.2 y 26.5 del Estatuto de los Trabajadores (naturaleza extrasalarial de los gastos de locomoción y reglas de compensación y absorción). Los resultados son una estimación orientativa previa a la validación final de nómina.
+      </div>
+    </div>
+
+    <footer>
+      Herramienta informativa sindical. Todos los cálculos y la lectura del PDF se ejecutan localmente en tu navegador sin enviar ni almacenar tus datos.
+    </footer>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function toNum(val) {
+      if (val === undefined || val === null) return 0;
+      const clean = String(val).trim().replace(/\./g, (m, off, str) => {
+        // Si hay coma y punto, el punto es separador de miles
+        return str.includes(",") ? "" : ".";
+      }).replace(",", ".");
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmt(n) {
+      return n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    function extraerValor(text, regex) {
+      const m = text.match(regex);
+      if (!m) return null;
+      return m[1].replace(/\s/g, "").replace(",", ".");
+    }
+
+    document.getElementById("pdfInput").addEventListener("change", async function(e) {
+      const file = e.target.files[0];
+      const status = document.getElementById("pdfStatus");
+      if (!file) return;
+
+      status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => item.str).join(" ");
+          fullText += " " + pageText;
+        }
+
+        const horas = extraerValor(fullText, /Horas trabajadas\s+([\d.,]+)/i);
+        const tarifaSmi = extraerValor(fullText, /Horas trabajadas\s*x\s*([\d.,]+)\s*€/i);
+        const direcciones = extraerValor(fullText, /Precio por direcciones\s*\|?\s*([\d.,]+)\s*€/i);
+        const espera = extraerValor(fullText, /Tiempo de espera\s*\|?\s*([\d.,]+)\s*€/i);
+        const sobrepeso = extraerValor(fullText, /exceso de peso\s*\|?\s*([\d.,]+)\s*€/i);
+        const distancia = extraerValor(fullText, /Distancia Recogida-entrega\s*\|?\s*([\d.,]+)\s*€/i);
+        const peligrosidad = extraerValor(fullText, /Peligrosidad\s*\|?\s*([\d.,]+)\s*€/i);
+        const retos = extraerValor(fullText, /Retos\s*\|?\s*([\d.,]+)\s*€/i);
+        const ruoCorreo = extraerValor(fullText, /TOTAL RUO:\s*\|?\s*([\d.,]+)\s*€/i);
+        const glcCorreo = extraerValor(fullText, /Gastos de locomoci[oó]n\s+([\d.,]+)\s*€/i);
+
+        let encontrados = 0;
+        const map = {
+          horas,
+          tarifa_smi: tarifaSmi,
+          direcciones,
+          espera,
+          sobrepeso,
+          distancia,
+          peligrosidad,
+          retos,
+          ruo_correo: ruoCorreo,
+          glc_correo: glcCorreo
+        };
+
+        for (const [id, val] of Object.entries(map)) {
+          if (val !== null) {
+            document.getElementById(id).value = val;
+            encontrados++;
+          }
+        }
+
+        if (encontrados >= 4) {
+          status.innerHTML = `<span style='color:#22c55e;'>✔ PDF leído correctamente (${encontrados} campos rellenados). Revisa los números y pulsa analizar.</span>`;
+          ejecutarCalculo();
+        } else {
+          status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos. Completa manualmente los que falten y pulsa analizar.</span>`;
+        }
+      } catch (err) {
+        status.innerHTML = "<span style='color:#ef4444;'>❌ No se pudo leer el PDF. Puedes introducir los importes manualmente abajo.</span>";
+      }
+    });
+
+    function row(label, val, extraClass = "") {
+      return `<div class="row-item ${extraClass}"><span class="label-col">${label}</span><span class="val-col">${val}</span></div>`;
+    }
+
+    function ejecutarCalculo() {
+      const horas = toNum(document.getElementById("horas").value);
+      const tarifaSmi = toNum(document.getElementById("tarifa_smi").value) || 8.65;
+      const direcciones = toNum(document.getElementById("direcciones").value);
+      const espera = toNum(document.getElementById("espera").value);
+      const sobrepeso = toNum(document.getElementById("sobrepeso").value);
+      const distancia = toNum(document.getElementById("distancia").value);
+      const retos = toNum(document.getElementById("retos").value);
+      const peligrosidad = toNum(document.getElementById("peligrosidad").value);
+
+      const glcCorreoInput = document.getElementById("glc_correo").value.trim();
+      const ruoCorreoInput = document.getElementById("ruo_correo").value.trim();
+
+      if (horas <= 0 && direcciones <= 0) return;
+
+      // 1. Cálculos del correo / Glovo
+      const smi = horas * tarifaSmi;
+      const ruoReal = direcciones + espera + sobrepeso; // 3 variables
+      const glcCalc = ((ruoReal * 0.91) / 0.78) * 0.19;
+      const glcUsado = glcCorreoInput !== "" ? toNum(glcCorreoInput) : glcCalc;
+      const totalSmiGl = smi + glcUsado;
+      const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
+
+      // 2. Comparativa real (RUO sin GLC vs SMI)
+      const ruoSinGlc = ruoReal - glcUsado;
+      const diferenciaSmi = ruoSinGlc - smi; // Si es < 0, existe hueco salarial
+      const incentivosGenerados = retos + distancia;
+
+      let huecoSmi = 0;
+      let absorbido = 0;
+      let incentivoNetoNomina = incentivosGenerados;
+      let complementoEmpresa = 0;
+
+      if (diferenciaSmi < 0) {
+        huecoSmi = Math.abs(diferenciaSmi);
+        absorbido = Math.min(huecoSmi, incentivosGenerados);
+        incentivoNetoNomina = incentivosGenerados - absorbido;
+        complementoEmpresa = Math.max(0, huecoSmi - incentivosGenerados);
+      }
+
+      // 3. Veredicto superior
+      const veredictoBox = document.getElementById("veredictoBox");
+      if (diferenciaSmi >= 0) {
+        veredictoBox.className = "veredicto ok";
+        veredictoBox.innerHTML = `
+          <h3>✅ Sin absorción de incentivos (tu RUO neta supera al SMI)</h3>
+          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) supera al SMI garantizado (<strong>${fmt(smi)}</strong>) en <strong>${fmt(diferenciaSmi)}</strong>. No hay hueco salarial que tapar con tus retos o distancia.</p>
+        `;
+      } else if (absorbido > 0) {
+        veredictoBox.className = "veredicto alerta";
+        veredictoBox.innerHTML = `
+          <h3>⚠️ Absorción detectada: te absorben ${fmt(absorbido)} de tus incentivos</h3>
+          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) queda <strong>${fmt(huecoSmi)}</strong> por debajo del SMI (<strong>${fmt(smi)}</strong>). De los <strong>${fmt(incentivosGenerados)}</strong> que generaste en retos y distancia, la empresa usa <strong>${fmt(absorbido)}</strong> para tapar ese hueco y en nómina solo llegarían <strong>${fmt(incentivoNetoNomina)}</strong>.</p>
+        `;
+      } else {
+        veredictoBox.className = "veredicto info";
+        veredictoBox.innerHTML = `
+          <h3>ℹ️ Por debajo del SMI sin incentivos que absorber</h3>
+          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) queda <strong>${fmt(huecoSmi)}</strong> por debajo del SMI garantizado (<strong>${fmt(smi)}</strong>). Al no haber retos ni distancia (o ser 0,00 €), se abona el bloque SMI + GLC.</p>
+        `;
+      }
+
+      // 4. Columna izquierda: lo que subió del correo de Glovo
+      document.getElementById("colGlovo").innerHTML = [
+        row("Horas trabajadas", `${horas.toFixed(2)} h`),
+        row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi)),
+        row("Gastos de locomoción (correo)", glcCorreoInput !== "" ? fmt(glcUsado) : `${fmt(glcCalc)} (est.)`),
+        row("TOTAL SMI + GL", fmt(totalSmiGl), "highlight"),
+        row("Precio por direcciones", fmt(direcciones)),
+        row("Tiempo de espera", fmt(espera)),
+        row("Exceso de peso", fmt(sobrepeso)),
+        row("Distancia Recogida-entrega", fmt(distancia)),
+        row("Peligrosidad", fmt(peligrosidad)),
+        row("Retos / Misiones", fmt(retos)),
+        row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")
+      ].join("");
+
+      // 5. Columna derecha: auditoría real según convenio
+      document.getElementById("colReal").innerHTML = [
+        row("RUO real (3 variables)", fmt(ruoReal), "highlight"),
+        row("GLC de convenio ((RUO×0,91)/0,78×0,19)", fmt(glcCalc)),
+        row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight"),
+        row("SMI garantizado (referencia)", fmt(smi)),
+        row(
+          diferenciaSmi < 0 ? "Hueco hasta el SMI" : "Superávit sobre el SMI",
+          diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
+          diferenciaSmi < 0 ? "danger" : "success"
+        ),
+        row("Incentivos generados (Retos + Distancia)", fmt(incentivosGenerados)),
+        row("Absorbido para tapar el hueco", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : ""),
+        row("Incentivo neto real a nómina", fmt(incentivoNetoNomina), "highlight " + (incentivoNetoNomina > 0 ? "success" : "warn")),
+        diferenciaSmi < 0 ? row("Complemento SMI restante a cargo de Glovo", fmt(complementoEmpresa)) : ""
+      ].join("");
+
+      const sec = document.getElementById("resultadoSection");
+      sec.style.display = "block";
+      sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("auditForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      ejecutarCalculo();
+    });
+  </script>
+</body>
+</html>
