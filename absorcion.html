@@ -989,30 +989,33 @@
         </div>
 
         <div class="sub-box">
-          <div class="sub-box-title">Validaciones de convenio (${vehiculo === "bici" ? "Bicicleta" : "Moto"})</div>
+          <div class="sub-box-title">Gastos de locomoción (${vehiculo === "bici" ? "Bici" : "Moto"})</div>
           ${row(
             etiquetaGlc,
             `${badgeCheck(glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
-          )}
-          ${row(
-            "Peligrosidad (5 % de RUO real)",
-            `${badgeCheck(peligrosidadOk, "Correcto", "Revisar")} ${fmt(peligrosidadCalc)}`
           )}
           ${row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight")}
         </div>
 
         <div class="sub-box">
-          <div class="sub-box-title">Comparativa con SMI y absorción</div>
-          ${row("SMI garantizado (referencia)", fmt(smi))}
+          <div class="sub-box-title">Comparativa RUO Vs SMI y absorción</div>
+          ${row("SMI garantizado", fmt(smi))}
+          ${row("RUO neto", fmt(ruoSinGlc))}
           ${row(
             diferenciaSmi < 0 ? "Hueco hasta el SMI" : "Superávit sobre el SMI",
             diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
             diferenciaSmi < 0 ? "danger" : "success"
           )}
-          ${row("Incentivos generados (Retos + Distancia + Peligrosidad)", fmt(incentivosGenerados))}
-          ${row("Absorbido para tapar el hueco", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : "")}
-          ${row("Incentivo neto real a nómina", fmt(incentivoNetoNomina), "highlight " + (incentivoNetoNomina > 0 ? "success" : "warn"))}
-          ${diferenciaSmi < 0 ? row("Complemento SMI restante a cargo de Glovo", fmt(complementoEmpresa)) : ""}
+          <div class="sub-box-title" style="margin-top:10px;">Incentivos y complementos</div>
+          ${row("Retos", fmt(retos), "indent")}
+          ${row("Distancia Recogida-entrega", fmt(distancia), "indent")}
+          ${row(
+            "Peligrosidad (5 % de RUO real)",
+            `${badgeCheck(peligrosidadOk, "Correcto", "Revisar")} ${fmt(peligrosidad)}`,
+            "indent"
+          )}
+          ${row("Monto absorbido", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : "")}
+          ${row("Monto aún pendiente por absorber de otros retos y complementos", fmt(diferenciaSmi < 0 ? complementoEmpresa : 0))}
         </div>
 
         <div class="total-final-box">
