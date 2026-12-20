@@ -1133,7 +1133,7 @@
       <div class="incumplimientos-box">
         <div class="incumplimientos-title">⚠️ INCUMPLIMIENTOS DETECTADOS</div>
         <ul class="incumplimientos-list">
-          <li><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
+          <li id="incumplimiento1"><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
           <li><strong>2. Sesgo por zona (CAM):</strong> el precio depende de tu <strong>centro de trabajo</strong>, no de dónde repartas. Al estar toda la CAM en <strong>C/ Sierra Toledana 47 (Madrid)</strong> desde el 01/11/2026, todos deberían cobrar el máximo (<strong>1,73 €</strong>/dirección). <span class="art-ref">(Art. 30.1 Convenio)</span></li>
           <li><strong>3. Sin plus de nocturnidad:</strong> el convenio solo prevé mañana y tarde. Trabajar después de las <strong>22:00 h</strong> obliga a pagar nocturnidad (+25 % habitual en el sector). <span class="art-ref">(Art. 20.A.1 Convenio; art. 36 ET)</span></li>
           <li><strong>4. Absorción ilegal de extras:</strong> tus <strong>retos</strong>, <strong>distancia</strong> y <strong>peligrosidad</strong> no se pueden usar para rellenar el SMI. Tienen otra finalidad y se deberían cobrar aparte. <span class="art-ref">(Art. 26.5 ET; art. 33 Convenio)</span></li>
@@ -1157,12 +1157,13 @@
     }
 
     // Tabla de sesgo poblacional (artículo 30 del Convenio Colectivo de Mensajería)
+    // Valores 2006 (BOE 12/12/2006) y revisión 2007 (BOE 26/02/2007)
     const TRAMOS_POBLACION = [
-      { precio: 1.67, label: "más de 1.500.000 habitantes" },
-      { precio: 1.25, label: "501.001 a 1.500.000 habitantes" },
-      { precio: 1.15, label: "301.001 a 500.000 habitantes" },
-      { precio: 1.03, label: "150.001 a 300.000 habitantes" },
-      { precio: 0.97, label: "menos de 150.001 habitantes" }
+      { precio: 1.67, precio2007: 1.73, label: "más de 1.500.000 habitantes" },
+      { precio: 1.25, precio2007: 1.30, label: "501.001 a 1.500.000 habitantes" },
+      { precio: 1.15, precio2007: 1.19, label: "301.001 a 500.000 habitantes" },
+      { precio: 1.03, precio2007: 1.07, label: "150.001 a 300.000 habitantes" },
+      { precio: 0.97, precio2007: 1.01, label: "menos de 150.001 habitantes" }
     ];
 
     function detectarTramoPoblacion(precioDir) {
@@ -1483,15 +1484,22 @@
 
       // Sesgo poblacional (artículo 30)
       let zonaHtml = "";
+      let tramoDetectado = TRAMOS_POBLACION[0];
       if (numDirecciones > 0 && direcciones > 0) {
         const precioDirReal = direcciones / numDirecciones;
-        const tramo = detectarTramoPoblacion(precioDirReal);
+        tramoDetectado = detectarTramoPoblacion(precioDirReal);
         zonaHtml = `
           <div class="zona-box">
-            📍 Tu zona de trabajo tiene una población de: <strong>${tramo.label}</strong><br />
-            💶 Tu precio por dirección es de: <strong>${fmt(tramo.precio)}</strong>
+            📍 Tu zona de trabajo tiene una población de: <strong>${tramoDetectado.label}</strong><br />
+            💶 Tu precio por dirección es de: <strong>${fmt(tramoDetectado.precio)}</strong>
           </div>
         `;
+      }
+
+      // Actualizar dinámicamente el punto 1 de INCUMPLIMIENTOS DETECTADOS
+      const inc1 = document.getElementById("incumplimiento1");
+      if (inc1) {
+        inc1.innerHTML = `<strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>${fmt(tramoDetectado.precio)}</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span>`;
       }
 
       const ruoSinGlc = ruoReal - glcUsado;
