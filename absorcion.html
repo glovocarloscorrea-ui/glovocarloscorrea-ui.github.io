@@ -944,8 +944,8 @@
       } else if (absorbido > 0) {
         veredictoBox.className = "veredicto alerta";
         veredictoBox.innerHTML = `
-          <h3>⚠️ Absorción detectada: te quitarán ${fmt(absorbido)} de tus incentivos</h3>
-          <p>Tu RUO es de <strong>${fmt(ruoSinGlc)}</strong> y tu SMI es de <strong>${fmt(smi)}</strong>. Hay una diferencia por completar de <strong>${fmt(huecoSmi)}</strong>, por lo que la empresa utilizará <strong>${fmt(absorbido)}</strong> de tus incentivos <em>(retos, incentivo de distancia y peligrosidad)</em> para completar esa diferencia.</p>
+          <h3>⚠️ Absorción detectada: te quitarán ${fmt(absorbido)} de tus incentivos y/o complementos</h3>
+          <p>Tu RUO neta es de <strong>${fmt(ruoSinGlc)}</strong> y tu SMI es de <strong>${fmt(smi)}</strong>. Hay una diferencia por completar de <strong>${fmt(huecoSmi)}</strong>, por lo que la empresa utilizará <strong>${fmt(absorbido)}</strong> de tus incentivos <em>(retos, incentivo de distancia y peligrosidad)</em> para completar esa diferencia.</p>
         `;
       } else {
         veredictoBox.className = "veredicto info";
@@ -975,11 +975,11 @@
           ${row("Retos / Misiones", fmt(retos))}
           ${row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")}
         </div>
+        ${zonaHtml}
       `;
 
       // DERECHA: SESGO POBLACIONAL, DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
       document.getElementById("colReal").innerHTML = `
-        ${zonaHtml}
         <div class="sub-box">
           <div class="sub-box-title">Desglose RUO real (3 variables de convenio)</div>
           ${row("Precio por direcciones", fmt(direcciones), "indent")}
