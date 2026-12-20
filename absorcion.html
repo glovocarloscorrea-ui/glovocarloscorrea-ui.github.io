@@ -36,7 +36,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -274,9 +274,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
+      align-items: start;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 780px) {
       .side-by-side {
         grid-template-columns: 1fr;
       }
@@ -325,18 +326,48 @@
       color: var(--accent);
     }
 
+    /* SUB-RECUADROS INTERNOS */
+    .sub-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-box-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+      padding-bottom: 4px;
+    }
+
     .row-item {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      padding: 7px 0;
-      border-bottom: 1px dashed rgba(51, 65, 85, 0.7);
-      font-size: 0.9rem;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.55);
+      font-size: 0.88rem;
       gap: 10px;
     }
 
     .row-item:last-child {
       border-bottom: none;
+    }
+
+    .row-item.indent .label-col {
+      padding-left: 10px;
+      font-size: 0.84rem;
+      color: #94a3b8;
     }
 
     .row-item .label-col {
@@ -347,14 +378,17 @@
       font-weight: 700;
       white-space: nowrap;
       color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .row-item.highlight {
-      background: rgba(255, 255, 255, 0.04);
-      padding: 9px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px;
       border-radius: 6px;
       border-bottom: none;
-      margin: 6px 0;
+      margin-top: 6px;
     }
 
     .row-item.danger .val-col {
@@ -367,6 +401,58 @@
 
     .row-item.warn .val-col {
       color: var(--accent);
+    }
+
+    .check-ok {
+      font-size: 0.72rem;
+      color: var(--green);
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .check-warn {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .total-final-box {
+      margin-top: 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .total-final-box .tf-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #dcfce7;
+    }
+
+    .total-final-box .tf-sub {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+
+    .total-final-box .tf-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      white-space: nowrap;
     }
 
     .nota-legal {
@@ -627,7 +713,6 @@
       debugBox.style.display = "none";
 
       try {
-        // Caso 1: el usuario subió una imagen/captura directamente
         if (file.type.startsWith("image/")) {
           status.innerHTML = "<span style='color:#eab308;'>🔍 Leyendo captura con OCR localmente...</span>";
           const { data: { text } } = await Tesseract.recognize(file, "spa");
@@ -635,7 +720,6 @@
           return;
         }
 
-        // Caso 2: el usuario subió un PDF
         status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -650,7 +734,6 @@
 
         const fullText = todasLasLineas.join("\n");
 
-        // Si el PDF no tiene texto seleccionable (imagen escaneada), lanzar OCR automático
         if (fullText.trim().length < 30) {
           const textoOcr = await ejecutarOcrEnPdf(pdf, status);
           rellenarYCalcular(textoOcr, "OCR sobre PDF escaneado");
@@ -664,6 +747,12 @@
 
     function row(label, val, extraClass = "") {
       return `<div class="row-item ${extraClass}"><span class="label-col">${label}</span><span class="val-col">${val}</span></div>`;
+    }
+
+    function badgeCheck(condicion, textoOk = "✓ OK", textoDiff = "⚠ Revisar") {
+      return condicion
+        ? `<span class="check-ok">✅ ${textoOk}</span>`
+        : `<span class="check-warn">${textoDiff}</span>`;
     }
 
     function ejecutarCalculo() {
@@ -688,6 +777,11 @@
       const totalSmiGl = smi + glcUsado;
       const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
 
+      // Verificaciones de exactitud (tolerancia ±0,15 € por redondeos internos)
+      const glcOk = glcCorreoInput === "" || Math.abs(glcCalc - glcUsado) <= 0.15;
+      const peligrosidadCalc = ruoReal * 0.05;
+      const peligrosidadOk = Math.abs(peligrosidadCalc - peligrosidad) <= 0.15;
+
       const ruoSinGlc = ruoReal - glcUsado;
       const diferenciaSmi = ruoSinGlc - smi;
       const incentivosGenerados = retos + distancia;
@@ -696,12 +790,16 @@
       let absorbido = 0;
       let incentivoNetoNomina = incentivosGenerados;
       let complementoEmpresa = 0;
+      let totalCobroReal = 0;
 
       if (diferenciaSmi < 0) {
         huecoSmi = Math.abs(diferenciaSmi);
         absorbido = Math.min(huecoSmi, incentivosGenerados);
         incentivoNetoNomina = incentivosGenerados - absorbido;
         complementoEmpresa = Math.max(0, huecoSmi - incentivosGenerados);
+        totalCobroReal = smi + glcUsado + incentivoNetoNomina;
+      } else {
+        totalCobroReal = ruoReal + incentivosGenerados;
       }
 
       const veredictoBox = document.getElementById("veredictoBox");
@@ -725,35 +823,72 @@
         `;
       }
 
-      document.getElementById("colGlovo").innerHTML = [
-        row("Horas trabajadas", `${horas.toFixed(2)} h`),
-        row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi)),
-        row("Gastos de locomoción (correo)", glcCorreoInput !== "" ? fmt(glcUsado) : `${fmt(glcCalc)} (est.)`),
-        row("TOTAL SMI + GL", fmt(totalSmiGl), "highlight"),
-        row("Precio por direcciones", fmt(direcciones)),
-        row("Tiempo de espera", fmt(espera)),
-        row("Exceso de peso", fmt(sobrepeso)),
-        row("Distancia Recogida-entrega", fmt(distancia)),
-        row("Peligrosidad", fmt(peligrosidad)),
-        row("Retos / Misiones", fmt(retos)),
-        row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")
-      ].join("");
+      // IZQUIERDA: DOS RECUADROS SEPARADOS (4 líneas arriba, 7 abajo)
+      document.getElementById("colGlovo").innerHTML = `
+        <div class="sub-box">
+          <div class="sub-box-title">Bloque SMI + Gastos de Locomoción</div>
+          ${row("Horas trabajadas", `${horas.toFixed(2)} h`)}
+          ${row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi))}
+          ${row("Gastos de locomoción (correo)", glcCorreoInput !== "" ? fmt(glcUsado) : `${fmt(glcCalc)} (est.)`)}
+          ${row("TOTAL SMI + GL", fmt(totalSmiGl), "highlight")}
+        </div>
+        <div class="sub-box">
+          <div class="sub-box-title">Bloque RUO mostrado en el correo</div>
+          ${row("Precio por direcciones", fmt(direcciones))}
+          ${row("Tiempo de espera", fmt(espera))}
+          ${row("Exceso de peso", fmt(sobrepeso))}
+          ${row("Distancia Recogida-entrega", fmt(distancia))}
+          ${row("Peligrosidad", fmt(peligrosidad))}
+          ${row("Retos / Misiones", fmt(retos))}
+          ${row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")}
+        </div>
+      `;
 
-      document.getElementById("colReal").innerHTML = [
-        row("RUO real (3 variables)", fmt(ruoReal), "highlight"),
-        row("GLC de convenio ((RUO×0,91)/0,78×0,19)", fmt(glcCalc)),
-        row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight"),
-        row("SMI garantizado (referencia)", fmt(smi)),
-        row(
-          diferenciaSmi < 0 ? "Hueco hasta el SMI" : "Superávit sobre el SMI",
-          diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
-          diferenciaSmi < 0 ? "danger" : "success"
-        ),
-        row("Incentivos generados (Retos + Distancia)", fmt(incentivosGenerados)),
-        row("Absorbido para tapar el hueco", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : ""),
-        row("Incentivo neto real a nómina", fmt(incentivoNetoNomina), "highlight " + (incentivoNetoNomina > 0 ? "success" : "warn")),
-        diferenciaSmi < 0 ? row("Complemento SMI restante a cargo de Glovo", fmt(complementoEmpresa)) : ""
-      ].join("");
+      // DERECHA: DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
+      document.getElementById("colReal").innerHTML = `
+        <div class="sub-box">
+          <div class="sub-box-title">Desglose RUO real (3 variables de convenio)</div>
+          ${row("Precio por direcciones", fmt(direcciones), "indent")}
+          ${row("Tiempo de espera", fmt(espera), "indent")}
+          ${row("Exceso de peso", fmt(sobrepeso), "indent")}
+          ${row("Sumatoria RUO real (3 variables)", fmt(ruoReal), "highlight")}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-title">Validaciones de convenio</div>
+          ${row(
+            "GLC de convenio ((RUO×0,91)/0,78×0,19)",
+            `${badgeCheck(glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
+          )}
+          ${row(
+            "Peligrosidad (5 % de RUO real)",
+            `${badgeCheck(peligrosidadOk, "Correcto", "Revisar")} ${fmt(peligrosidadCalc)}`
+          )}
+          ${row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight")}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-title">Comparativa con SMI y absorción</div>
+          ${row("SMI garantizado (referencia)", fmt(smi))}
+          ${row(
+            diferenciaSmi < 0 ? "Hueco hasta el SMI" : "Superávit sobre el SMI",
+            diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
+            diferenciaSmi < 0 ? "danger" : "success"
+          )}
+          ${row("Incentivos generados (Retos + Distancia)", fmt(incentivosGenerados))}
+          ${row("Absorbido para tapar el hueco", absorbido > 0 ? `-${fmt(absorbido)}` : fmt(0), absorbido > 0 ? "danger" : "")}
+          ${row("Incentivo neto real a nómina", fmt(incentivoNetoNomina), "highlight " + (incentivoNetoNomina > 0 ? "success" : "warn"))}
+          ${diferenciaSmi < 0 ? row("Complemento SMI restante a cargo de Glovo", fmt(complementoEmpresa)) : ""}
+        </div>
+
+        <div class="total-final-box">
+          <div>
+            <span class="tf-label">Total real a cobrar esta semana</span>
+            <span class="tf-sub">${diferenciaSmi < 0 ? "SMI + GLC + incentivo neto tras absorción" : "RUO real + incentivos (sin absorción)"}</span>
+          </div>
+          <span class="tf-val">${fmt(totalCobroReal)}</span>
+        </div>
+      `;
 
       const sec = document.getElementById("resultadoSection");
       sec.style.display = "block";
