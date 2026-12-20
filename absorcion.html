@@ -140,6 +140,47 @@
       background: rgba(234, 179, 8, 0.12);
     }
 
+    /* SELECTOR DE ZONA */
+    .zona-selector-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .zona-selector-wrap select {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+      max-width: 380px;
+      cursor: pointer;
+    }
+
+    .zona-selector-wrap select:focus {
+      border-color: var(--accent);
+    }
+
+    .stats-opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .stats-opt input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .pdf-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px dashed var(--blue);
@@ -639,9 +680,24 @@
       .top-nav,
       header,
       #auditForm,
-      .result-actions,
-      footer {
+      .result-actions {
         display: none !important;
+      }
+
+      footer {
+        display: block !important;
+        margin-top: 10px !important;
+        padding-top: 6px !important;
+        padding-bottom: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        font-size: 8.5px !important;
+        color: #334155 !important;
+        text-align: center !important;
+      }
+
+      footer a {
+        color: #0369a1 !important;
+        text-decoration: none !important;
       }
 
       .container {
@@ -1017,10 +1073,30 @@
           </label>
         </div>
 
+        <div class="zona-selector-wrap">
+          <select id="zonaTrabajo" aria-label="Zona de trabajo">
+            <option value="">📍 Selecciona tu zona de trabajo (opcional)</option>
+            <option value="(HEN) ALCALA DE HENARES">(HEN) ALCALA DE HENARES</option>
+            <option value="(AJZ) ARANJUEZ">(AJZ) ARANJUEZ</option>
+            <option value="(CVI) COLLADO DE VILLALBA">(CVI) COLLADO DE VILLALBA</option>
+            <option value="(COL) COLMENAR VIEJO">(COL) COLMENAR VIEJO</option>
+            <option value="(FDA) FUENLABRADA">(FDA) FUENLABRADA</option>
+            <option value="(SOM) LEGANES - GETAFE">(SOM) LEGANES - GETAFE</option>
+            <option value="(MAD) MADRID CENTRO">(MAD) MADRID CENTRO</option>
+            <option value="(NEM) MADRID NORESTE">(NEM) MADRID NORESTE</option>
+            <option value="(NOM) MADRID NORTE">(NOM) MADRID NORTE</option>
+            <option value="(MOS) MOSTOLES - ALCORCON">(MOS) MOSTOLES - ALCORCON</option>
+            <option value="(PIN) PARLA - PINTO">(PIN) PARLA - PINTO</option>
+            <option value="(RAR) RIVAS - ARGANDA">(RAR) RIVAS - ARGANDA</option>
+            <option value="(TCC) TRES CANTOS">(TCC) TRES CANTOS</option>
+            <option value="(VAC) VALDEMORO - CIEMPOZUELOS">(VAC) VALDEMORO - CIEMPOZUELOS</option>
+          </select>
+        </div>
+
         <div class="pdf-box">
           <label for="pdfInput" class="pdf-label">📄 Subir PDF del correo de métricas de los lunes</label>
           <input type="file" id="pdfInput" accept="application/pdf" style="display:none;" />
-          <div class="pdf-status" id="pdfStatus">Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Todo se procesa localmente en tu navegador sin enviar ni guardar tus datos.</div>
+          <div class="pdf-status" id="pdfStatus">Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Tu PDF se lee localmente y no se guarda ningún dato personal.</div>
           <div class="upload-guide">
             <div class="guide-item">
               <strong>Cómo obtener el PDF del correo en Gmail <span class="guide-badge">Exacto</span></strong>
@@ -1094,6 +1170,10 @@
 
         <div class="action-bar">
           <button type="submit" class="btn">ANALIZAR RUO REAL, GLC Y ABSORCIÓN</button>
+          <label class="stats-opt">
+            <input type="checkbox" id="enviarStats" checked />
+            Compartir solo las cifras anónimas del cálculo para estadísticas globales de la Sección Sindical
+          </label>
         </div>
       </div>
     </form>
@@ -1133,10 +1213,10 @@
       <div class="incumplimientos-box">
         <div class="incumplimientos-title">⚠️ INCUMPLIMIENTOS DETECTADOS</div>
         <ul class="incumplimientos-list">
-          <li id="incumplimiento1"><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
+          <li id="incumplimiento1"><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km interurbanos, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
           <li><strong>2. Sesgo por zona (CAM):</strong> el precio depende de tu <strong>centro de trabajo</strong>, no de dónde repartas. Al estar toda la CAM en <strong>C/ Sierra Toledana 47 (Madrid)</strong> desde el 01/11/2026, todos deberían cobrar el máximo (<strong>1,73 €</strong>/dirección). <span class="art-ref">(Art. 30.1 Convenio)</span></li>
           <li><strong>3. Sin plus de nocturnidad:</strong> el convenio solo prevé mañana y tarde. Trabajar después de las <strong>22:00 h</strong> obliga a pagar nocturnidad (+25 % habitual en el sector). <span class="art-ref">(Art. 20.A.1 Convenio; art. 36 ET)</span></li>
-          <li><strong>4. Absorción ilegal de extras:</strong> tus <strong>retos</strong>, <strong>distancia</strong> y <strong>peligrosidad</strong> no se pueden usar para rellenar el SMI. Tienen otra finalidad y se deberían cobrar aparte. <span class="art-ref">(Art. 26.5 ET; art. 33 Convenio)</span></li>
+          <li><strong>4. Absorción ilegal de extras:</strong> tus <strong>retos</strong>, <strong>incentivo distancia</strong> y <strong>peligrosidad</strong> no se pueden usar para rellenar el SMI. Tienen otra finalidad y se deberían cobrar aparte. <span class="art-ref">(Art. 26.5 ET; art. 33 Convenio)</span></li>
           <li><strong>5. Km interurbanos sin contar:</strong> cada km entre municipios debería pagarse a <strong>0,26 €</strong> en tu RUO. Al ignorarlos, bajan tu RUO, tu peligrosidad y tus gastos de locomoción. <span class="art-ref">(Art. 26.3 y 30 Convenio)</span></li>
         </ul>
       </div>
@@ -1147,13 +1227,35 @@
     </div>
 
     <footer>
-      Herramienta informativa sindical. Todos los cálculos y la lectura del archivo se ejecutan localmente en tu navegador sin enviar ni almacenar tus datos.
+      <div>Herramienta informativa sindical. Tu PDF se lee localmente en tu navegador sin guardar datos personales; opcionalmente se envían cifras anónimas para estadísticas globales.</div>
+      <div style="margin-top: 4px; font-style: italic;">¿Has detectado algún error en los cálculos, en la lectura del PDF o en la visualización? Escríbenos indicándonos el problema (y, si puedes, adjunta una captura o el archivo) para poder corregirlo.</div>
+      <div style="margin-top: 6px; font-weight: 600;">
+        Sección Sindical UGT | Glovo Madrid · Delegado: Carlos Alberto Correa ·
+        <a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a>
+      </div>
+      <div style="margin-top: 4px; font-size: 0.7rem; opacity: 0.85;">Versión 1.27 · Diciembre 2026</div>
     </footer>
   </div>
 
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Pega aquí la URL de tu aplicación web de Google Apps Script cuando la publiques
+    const GOOGLE_SHEET_URL = "";
+
+    function enviarDatosAnonimos(payload) {
+      const check = document.getElementById("enviarStats");
+      if (!GOOGLE_SHEET_URL || (check && !check.checked)) return;
+      try {
+        fetch(GOOGLE_SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     // Tabla de sesgo poblacional (artículo 30 del Convenio Colectivo de Mensajería)
@@ -1499,7 +1601,7 @@
       // Actualizar dinámicamente el punto 1 de INCUMPLIMIENTOS DETECTADOS
       const inc1 = document.getElementById("incumplimiento1");
       if (inc1) {
-        inc1.innerHTML = `<strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>${fmt(tramoDetectado.precio)}</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span>`;
+        inc1.innerHTML = `<strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>${fmt(tramoDetectado.precio)}</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km interurbanos, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span>`;
       }
 
       const ruoSinGlc = ruoReal - glcUsado;
@@ -1618,6 +1720,29 @@
       actualizarCabeceraImpresion();
       actualizarTituloArchivo();
 
+      const zonaSel = document.getElementById("zonaTrabajo").value || "No especificada";
+      const fechaInfo = calcularSemanaAnteriorISO(document.getElementById("fecha_correo").value.trim());
+      enviarDatosAnonimos({
+        fechaRegistro: new Date().toISOString(),
+        vehiculo,
+        zonaTrabajo: zonaSel,
+        semana: fechaInfo ? fechaInfo.semana : "No especificada",
+        horas,
+        direcciones,
+        numDirecciones,
+        tramoPoblacion: tramoDetectado ? tramoDetectado.label : "",
+        espera,
+        sobrepeso,
+        distancia,
+        retos,
+        peligrosidad,
+        ruoReal,
+        glc: glcUsado,
+        smi,
+        absorbido,
+        totalReal: totalCobroReal
+      });
+
       const sec = document.getElementById("resultadoSection");
       sec.style.display = "block";
       sec.scrollIntoView({ behavior: "smooth" });
@@ -1661,7 +1786,7 @@
       document.getElementById("optMoto").classList.add("active");
       document.getElementById("optBici").classList.remove("active");
       document.getElementById("pdfInput").value = "";
-      document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Todo se procesa localmente en tu navegador sin enviar ni guardar tus datos.";
+      document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Tu PDF se lee localmente y no se guarda ningún dato personal.";
       const debugBox = document.getElementById("debugBox");
       debugBox.style.display = "none";
       debugBox.textContent = "";
