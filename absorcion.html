@@ -261,7 +261,8 @@
       color: var(--muted);
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="date"] {
       background: var(--input-bg);
       border: 1px solid var(--card-border);
       color: var(--text);
@@ -272,7 +273,8 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="date"]:focus {
       border-color: var(--accent);
     }
 
@@ -552,6 +554,157 @@
       white-space: nowrap;
     }
 
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-print {
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      border-color: var(--blue);
+    }
+
+    .btn-print:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-clear {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .btn-clear:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .print-only-header {
+      display: none;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #0f172a;
+    }
+
+    .print-only-header .print-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .print-only-header .print-date {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+
+      .top-nav,
+      header,
+      #auditForm,
+      .result-actions,
+      footer {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+      }
+
+      #resultadoSection {
+        display: block !important;
+        background: #ffffff !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #resultadoSection h2 {
+        color: #0f172a !important;
+        border-bottom-color: #cbd5e1 !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+      }
+
+      .panel,
+      .sub-box,
+      .nota-legal,
+      .zona-box {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+      }
+
+      .panel h3,
+      .row-item .label-col,
+      .row-item .val-col,
+      .sub-box-title,
+      .nota-legal,
+      .zona-box,
+      .veredicto,
+      .veredicto p,
+      .veredicto h3 {
+        color: #0f172a !important;
+      }
+
+      .veredicto.alerta {
+        background: #fef2f2 !important;
+        border-color: #dc2626 !important;
+      }
+
+      .veredicto.ok {
+        background: #f0fdf4 !important;
+        border-color: #16a34a !important;
+      }
+
+      .veredicto.info {
+        background: #fefce8 !important;
+        border-color: #ca8a04 !important;
+      }
+
+      .total-final-box {
+        background: #f0fdf4 !important;
+        border-color: #16a34a !important;
+      }
+
+      .total-final-box .tf-label,
+      .total-final-box .tf-val {
+        color: #15803d !important;
+      }
+
+      .total-final-box .tf-sub {
+        color: #475569 !important;
+      }
+    }
+
     .nota-legal {
       margin-top: 16px;
       background: rgba(15, 23, 42, 0.65);
@@ -611,7 +764,12 @@
         </div>
 
         <div class="grid-form">
-          <div class="section-divider">Jornada y SMI</div>
+          <div class="section-divider">Periodo y Jornada</div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="fecha_correo">Fecha de llegada del correo (opcional, para el encabezado al imprimir)</label>
+            <input type="date" id="fecha_correo" />
+            <span class="hint">A partir de esta fecha se calcula automáticamente la semana del año y el rango (lunes a domingo) de la semana anterior.</span>
+          </div>
           <div class="field">
             <label for="horas">Horas trabajadas *</label>
             <input type="text" inputmode="decimal" id="horas" placeholder="Ej. 39.19" required />
@@ -675,6 +833,10 @@
 
     <!-- RESULTADO LADO A LADO -->
     <div id="resultadoSection" class="card">
+      <div class="print-only-header">
+        <div class="print-title">Auditoría de Nómina y Absorción</div>
+        <div class="print-date" id="printDateRange">Periodo analizado: no especificado</div>
+      </div>
       <h2>2. Comparativa lado a lado</h2>
       <div id="veredictoBox" class="veredicto"></div>
 
@@ -694,6 +856,11 @@
           </h3>
           <div id="colReal"></div>
         </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-secondary btn-print" id="btnImprimir">🖨️ Imprimir / Guardar en PDF</button>
+        <button type="button" class="btn-secondary btn-clear" id="btnBorrar">🗑️ Borrar todo y hacer otro análisis</button>
       </div>
 
       <div class="nota-legal">
@@ -743,6 +910,101 @@
         }
       });
     });
+
+    const MESES_ES = {
+      ene: 0, enero: 0,
+      feb: 1, febrero: 1,
+      mar: 2, marzo: 2,
+      abr: 3, abril: 3,
+      may: 4, mayo: 4,
+      jun: 5, junio: 5,
+      jul: 6, julio: 6,
+      ago: 7, agosto: 7,
+      sep: 8, sept: 8, septiembre: 8, set: 8, setiembre: 8,
+      oct: 9, octubre: 9,
+      nov: 10, noviembre: 10,
+      dic: 11, diciembre: 11
+    };
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function fmtDateES(d) {
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function toInputDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function detectarFechaCorreo(text) {
+      // 1) Formato "14 de diciembre de 2026" o "14 dic 2026"
+      const mTexto = text.match(/\b(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t|tiembre)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\.?\s+(?:de\s+)?(20\d{2})\b/i);
+      if (mTexto) {
+        const dia = parseInt(mTexto[1], 10);
+        const mesKey = mTexto[2].toLowerCase().replace(".", "");
+        const mes = MESES_ES[mesKey];
+        const anio = parseInt(mTexto[3], 10);
+        if (mes !== undefined && dia >= 1 && dia <= 31) {
+          return toInputDate(new Date(anio, mes, dia));
+        }
+      }
+      // 2) Formato numérico DD/MM/YYYY o DD-MM-YYYY
+      const mNum = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+      if (mNum) {
+        const dia = parseInt(mNum[1], 10);
+        const mes = parseInt(mNum[2], 10) - 1;
+        const anio = parseInt(mNum[3], 10);
+        if (mes >= 0 && mes <= 11 && dia >= 1 && dia <= 31) {
+          return toInputDate(new Date(anio, mes, dia));
+        }
+      }
+      return null;
+    }
+
+    function calcularSemanaAnteriorISO(fechaStr) {
+      if (!fechaStr) return null;
+      const [y, m, d] = fechaStr.split("-").map(Number);
+      const fechaCorreo = new Date(y, m - 1, d);
+      if (isNaN(fechaCorreo.getTime())) return null;
+
+      // Día de la semana (lunes = 0 ... domingo = 6)
+      const diaSemana = (fechaCorreo.getDay() + 6) % 7;
+      // Lunes de la semana anterior
+      const lunesAnterior = new Date(fechaCorreo);
+      lunesAnterior.setDate(fechaCorreo.getDate() - diaSemana - 7);
+      // Domingo de la semana anterior
+      const domingoAnterior = new Date(lunesAnterior);
+      domingoAnterior.setDate(lunesAnterior.getDate() + 6);
+
+      // Número de semana ISO del lunes anterior
+      const tmp = new Date(Date.UTC(lunesAnterior.getFullYear(), lunesAnterior.getMonth(), lunesAnterior.getDate()));
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - (tmp.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      const isoYear = tmp.getUTCFullYear();
+
+      return {
+        correo: fmtDateES(fechaCorreo),
+        semana: `Semana ${weekNo} de ${isoYear}`,
+        rango: `Del ${fmtDateES(lunesAnterior)} al ${fmtDateES(domingoAnterior)}`
+      };
+    }
+
+    function actualizarCabeceraImpresion() {
+      const val = document.getElementById("fecha_correo").value.trim();
+      const el = document.getElementById("printDateRange");
+      const info = calcularSemanaAnteriorISO(val);
+      if (!info) {
+        el.textContent = "Fecha de llegada del correo: no especificada";
+        return;
+      }
+      el.innerHTML =
+        `<strong>Fecha de llegada del correo:</strong> ${info.correo}<br />` +
+        `<strong>Número de semana del año:</strong> ${info.semana}<br />` +
+        `<strong>Rango de fechas analizado:</strong> ${info.rango}`;
+    }
 
     function toNum(val) {
       if (val === undefined || val === null) return 0;
@@ -804,6 +1066,11 @@
       const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
+
+      const fechaDetectada = detectarFechaCorreo(fullText);
+      if (fechaDetectada) {
+        document.getElementById("fecha_correo").value = fechaDetectada;
+      }
 
       let encontrados = 0;
       const map = {
@@ -1062,6 +1329,8 @@
         </div>
       `;
 
+      actualizarCabeceraImpresion();
+
       const sec = document.getElementById("resultadoSection");
       sec.style.display = "block";
       sec.scrollIntoView({ behavior: "smooth" });
@@ -1070,6 +1339,27 @@
     document.getElementById("auditForm").addEventListener("submit", function(e) {
       e.preventDefault();
       ejecutarCalculo();
+    });
+
+    document.getElementById("btnImprimir").addEventListener("click", function() {
+      actualizarCabeceraImpresion();
+      window.print();
+    });
+
+    document.getElementById("btnBorrar").addEventListener("click", function() {
+      document.getElementById("auditForm").reset();
+      document.getElementById("optMoto").classList.add("active");
+      document.getElementById("optBici").classList.remove("active");
+      document.getElementById("pdfInput").value = "";
+      document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Todo se procesa localmente en tu navegador sin enviar ni guardar tus datos.";
+      const debugBox = document.getElementById("debugBox");
+      debugBox.style.display = "none";
+      debugBox.textContent = "";
+      document.getElementById("colGlovo").innerHTML = "";
+      document.getElementById("colReal").innerHTML = "";
+      document.getElementById("veredictoBox").innerHTML = "";
+      document.getElementById("resultadoSection").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
 </body>
