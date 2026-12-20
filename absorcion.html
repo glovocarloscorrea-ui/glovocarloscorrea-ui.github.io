@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Auditoría de Nómina y Absorción | Sección Sindical</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -395,17 +396,17 @@
 
     <header>
       <h1>Auditoría de Nómina y Absorción</h1>
-      <p>Sube el PDF del resumen semanal que envía Glovo los lunes (o introduce los datos a mano) para ver <strong>lado a lado</strong> lo que muestra la empresa frente a la <strong>RUO real, los GLC de convenio y la absorción de tus retos e incentivos</strong>.</p>
+      <p>Sube el PDF o captura del resumen semanal que envía Glovo los lunes (o introduce los datos a mano) para ver <strong>lado a lado</strong> lo que muestra la empresa frente a la <strong>RUO real, los GLC de convenio y la absorción de tus retos e incentivos</strong>.</p>
     </header>
 
     <form id="auditForm">
       <div class="card">
-        <h2>1. Sube tu resumen semanal (PDF) o completa los datos</h2>
+        <h2>1. Sube tu resumen semanal (PDF o imagen) o completa los datos</h2>
 
         <div class="pdf-box">
-          <label for="pdfInput" class="pdf-label">📄 Subir PDF del correo de métricas de los lunes</label>
-          <input type="file" id="pdfInput" accept="application/pdf" style="display:none;" />
-          <div class="pdf-status" id="pdfStatus">No se sube ni se guarda ningún archivo en ningún servidor: todo se calcula en tu propio navegador.</div>
+          <label for="pdfInput" class="pdf-label">📄 Subir PDF o captura del correo de métricas de los lunes</label>
+          <input type="file" id="pdfInput" accept="application/pdf,image/*" style="display:none;" />
+          <div class="pdf-status" id="pdfStatus">Soporta PDF con texto, PDF escaneado (OCR automático) y capturas de pantalla. Todo se procesa localmente en tu navegador.</div>
           <div class="debug-box" id="debugBox"></div>
         </div>
 
@@ -496,7 +497,7 @@
     </div>
 
     <footer>
-      Herramienta informativa sindical. Todos los cálculos y la lectura del PDF se ejecutan localmente en tu navegador sin enviar ni almacenar tus datos.
+      Herramienta informativa sindical. Todos los cálculos y la lectura del archivo se ejecutan localmente en tu navegador sin enviar ni almacenar tus datos.
     </footer>
   </div>
 
@@ -550,16 +551,92 @@
       });
     }
 
+    function rellenarYCalcular(fullText, origen) {
+      const status = document.getElementById("pdfStatus");
+      const debugBox = document.getElementById("debugBox");
+
+      const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
+      const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
+      const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const peligrosidad = extraerValor(fullText, /Peligrosidad[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
+
+      let encontrados = 0;
+      const map = {
+        horas,
+        tarifa_smi: tarifaSmi,
+        direcciones,
+        espera,
+        sobrepeso,
+        distancia,
+        peligrosidad,
+        retos,
+        ruo_correo: ruoCorreo,
+        glc_correo: glcCorreo
+      };
+
+      for (const [id, val] of Object.entries(map)) {
+        if (val !== null) {
+          document.getElementById(id).value = val;
+          encontrados++;
+        }
+      }
+
+      if (encontrados >= 4) {
+        status.innerHTML = `<span style='color:#22c55e;'>✔ Lectura completada vía ${origen} (${encontrados} campos rellenados). Revisa los números abajo.</span>`;
+        debugBox.style.display = "none";
+        ejecutarCalculo();
+      } else {
+        status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos vía ${origen}. Mira el texto leído abajo (diagnóstico):</span>`;
+        debugBox.style.display = "block";
+        debugBox.textContent = fullText.trim()
+          ? fullText.slice(0, 1500)
+          : "(No se pudo detectar texto legible en la imagen o PDF)";
+      }
+    }
+
+    async function ejecutarOcrEnPdf(pdf, status) {
+      let textoOcr = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        status.innerHTML = `<span style='color:#eab308;'>🔍 El PDF es una imagen escaneada. Aplicando OCR en página ${i} de ${pdf.numPages}... (puede tardar unos segundos)</span>`;
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const { data: { text } } = await Tesseract.recognize(canvas, "spa");
+        textoOcr += "\n" + text;
+      }
+      return textoOcr;
+    }
+
     document.getElementById("pdfInput").addEventListener("change", async function(e) {
       const file = e.target.files[0];
       const status = document.getElementById("pdfStatus");
       const debugBox = document.getElementById("debugBox");
       if (!file) return;
 
-      status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
       debugBox.style.display = "none";
 
       try {
+        // Caso 1: el usuario subió una imagen/captura directamente
+        if (file.type.startsWith("image/")) {
+          status.innerHTML = "<span style='color:#eab308;'>🔍 Leyendo captura con OCR localmente...</span>";
+          const { data: { text } } = await Tesseract.recognize(file, "spa");
+          rellenarYCalcular(text, "OCR de imagen");
+          return;
+        }
+
+        // Caso 2: el usuario subió un PDF
+        status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         let todasLasLineas = [];
@@ -573,50 +650,15 @@
 
         const fullText = todasLasLineas.join("\n");
 
-        const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
-        const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
-        const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const peligrosidad = extraerValor(fullText, /Peligrosidad[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
-        const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
-
-        let encontrados = 0;
-        const map = {
-          horas,
-          tarifa_smi: tarifaSmi,
-          direcciones,
-          espera,
-          sobrepeso,
-          distancia,
-          peligrosidad,
-          retos,
-          ruo_correo: ruoCorreo,
-          glc_correo: glcCorreo
-        };
-
-        for (const [id, val] of Object.entries(map)) {
-          if (val !== null) {
-            document.getElementById(id).value = val;
-            encontrados++;
-          }
-        }
-
-        if (encontrados >= 4) {
-          status.innerHTML = `<span style='color:#22c55e;'>✔ PDF leído correctamente (${encontrados} campos rellenados). Revisa los números y pulsa analizar.</span>`;
-          ejecutarCalculo();
+        // Si el PDF no tiene texto seleccionable (imagen escaneada), lanzar OCR automático
+        if (fullText.trim().length < 30) {
+          const textoOcr = await ejecutarOcrEnPdf(pdf, status);
+          rellenarYCalcular(textoOcr, "OCR sobre PDF escaneado");
         } else {
-          status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos. Mira el texto leído abajo (diagnóstico):</span>`;
-          debugBox.style.display = "block";
-          debugBox.textContent = fullText.trim()
-            ? fullText.slice(0, 1500)
-            : "(El PDF no contiene texto seleccionable; es una imagen escaneada)";
+          rellenarYCalcular(fullText, "texto PDF");
         }
       } catch (err) {
-        status.innerHTML = "<span style='color:#ef4444;'>❌ Error al leer el PDF: " + err.message + "</span>";
+        status.innerHTML = "<span style='color:#ef4444;'>❌ Error al leer el archivo: " + err.message + "</span>";
       }
     });
 
