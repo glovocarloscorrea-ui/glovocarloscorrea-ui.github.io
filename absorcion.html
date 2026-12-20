@@ -102,6 +102,44 @@
       padding-bottom: 10px;
     }
 
+    /* SELECTOR DE VEHÍCULO */
+    .vehiculo-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .vehiculo-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .vehiculo-option input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .vehiculo-option.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
     .pdf-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px dashed var(--blue);
@@ -186,7 +224,7 @@
       color: var(--muted);
     }
 
-    input {
+    input[type="text"] {
       background: var(--input-bg);
       border: 1px solid var(--card-border);
       color: var(--text);
@@ -197,7 +235,7 @@
       transition: border-color 0.2s;
     }
 
-    input:focus {
+    input[type="text"]:focus {
       border-color: var(--accent);
     }
 
@@ -423,6 +461,28 @@
       font-weight: 700;
     }
 
+    .zona-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      color: #e0f2fe;
+      line-height: 1.45;
+    }
+
+    .zona-box strong {
+      color: var(--blue);
+    }
+
+    .zona-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
     .total-final-box {
       margin-top: 12px;
       background: rgba(34, 197, 94, 0.12);
@@ -482,12 +542,23 @@
 
     <header>
       <h1>Auditoría de Nómina y Absorción</h1>
-      <p>Sube el PDF o captura del resumen semanal que envía Glovo los lunes (o introduce los datos a mano) para ver <strong>lado a lado</strong> lo que muestra la empresa frente a la <strong>RUO real, los GLC de convenio y la absorción de tus retos e incentivos</strong>.</p>
+      <p>Sube el PDF o captura del resumen semanal que envía Glovo los lunes (o introduce los datos a mano) para ver <strong>lado a lado</strong> lo que muestra la empresa frente a la <strong>RUO real, los GLC de convenio, el tramo poblacional y la absorción de tus retos e incentivos</strong>.</p>
     </header>
 
     <form id="auditForm">
       <div class="card">
-        <h2>1. Sube tu resumen semanal (PDF o imagen) o completa los datos</h2>
+        <h2>1. Selecciona tu vehículo y sube tu resumen semanal</h2>
+
+        <div class="vehiculo-selector">
+          <label class="vehiculo-option active" id="optMoto">
+            <input type="radio" name="vehiculo" value="moto" checked />
+            🛵 Moto (100 % GLC)
+          </label>
+          <label class="vehiculo-option" id="optBici">
+            <input type="radio" name="vehiculo" value="bici" />
+            🚲 Bicicleta (30 % GLC)
+          </label>
+        </div>
 
         <div class="pdf-box">
           <label for="pdfInput" class="pdf-label">📄 Subir PDF o captura del correo de métricas de los lunes</label>
@@ -512,21 +583,26 @@
           <div class="section-divider">Las 3 variables de la RUO real (Convenio)</div>
           <div class="field">
             <label for="direcciones">Precio por direcciones (€) *</label>
-            <input type="text" inputmode="decimal" id="direcciones" placeholder="Ej. 170.98" required />
+            <input type="text" inputmode="decimal" id="direcciones" placeholder="Ej. 230.46" required />
+          </div>
+          <div class="field">
+            <label for="num_direcciones">Número de direcciones (opcional)</label>
+            <input type="text" inputmode="numeric" id="num_direcciones" placeholder="Ej. 138" />
+            <span class="hint">Para calcular el tramo poblacional según art. 30</span>
           </div>
           <div class="field">
             <label for="espera">Tiempo de espera (€) *</label>
-            <input type="text" inputmode="decimal" id="espera" placeholder="Ej. 27.87" required />
+            <input type="text" inputmode="decimal" id="espera" placeholder="Ej. 20.19" required />
           </div>
           <div class="field">
             <label for="sobrepeso">Pedidos con exceso de peso (€)</label>
-            <input type="text" inputmode="decimal" id="sobrepeso" placeholder="Ej. 3.32" value="0" />
+            <input type="text" inputmode="decimal" id="sobrepeso" placeholder="Ej. 0.00" value="0" />
           </div>
 
           <div class="section-divider">Otros conceptos que Glovo mezcla en el correo</div>
           <div class="field">
             <label for="distancia">Distancia Recogida-entrega (€)</label>
-            <input type="text" inputmode="decimal" id="distancia" placeholder="Ej. 16.84" value="0" />
+            <input type="text" inputmode="decimal" id="distancia" placeholder="Ej. 4.96" value="0" />
           </div>
           <div class="field">
             <label for="retos">Retos / Misiones (€)</label>
@@ -534,17 +610,17 @@
           </div>
           <div class="field">
             <label for="peligrosidad">Peligrosidad (€)</label>
-            <input type="text" inputmode="decimal" id="peligrosidad" placeholder="Ej. 10.12" value="0" />
+            <input type="text" inputmode="decimal" id="peligrosidad" placeholder="Ej. 12.53" value="0" />
           </div>
 
           <div class="section-divider">Totales que muestra el correo (opcional, para cotejar)</div>
           <div class="field">
             <label for="glc_correo">Gastos de locomoción según correo (€)</label>
-            <input type="text" inputmode="decimal" id="glc_correo" placeholder="Ej. 44.86" />
+            <input type="text" inputmode="decimal" id="glc_correo" placeholder="Ej. 16.67" />
           </div>
           <div class="field">
             <label for="ruo_correo">TOTAL RUO según correo (€)</label>
-            <input type="text" inputmode="decimal" id="ruo_correo" placeholder="Ej. 229.33" />
+            <input type="text" inputmode="decimal" id="ruo_correo" placeholder="Ej. 268.15" />
           </div>
         </div>
 
@@ -578,7 +654,7 @@
       </div>
 
       <div class="nota-legal">
-        <strong>Base normativa de referencia:</strong> cálculo realizado conforme a la estructura salarial del Convenio Colectivo Estatal de Empresas de Mensajería (artículos 30, 31 y 32: RUO, garantía mínima referenciada al SMI y gastos de locomoción con fórmula <code>((RUO × 0,91) / 0,78) × 0,19</code>) y el artículo 26.2 y 26.5 del Estatuto de los Trabajadores (naturaleza extrasalarial de los gastos de locomoción y reglas de compensación y absorción). Los resultados son una estimación orientativa previa a la validación final de nómina.
+        <strong>Base normativa de referencia:</strong> cálculo realizado conforme a la estructura salarial del Convenio Colectivo Estatal de Empresas de Mensajería (artículos 30, 31 y 32: precio por dirección urgente según habitantes de la población, RUO, garantía mínima referenciada al SMI y gastos de locomoción con fórmula <code>((RUO × 0,91) / 0,78) × 0,19</code>; al 30 % para bicicleta) y el artículo 26.2 y 26.5 del Estatuto de los Trabajadores (naturaleza extrasalarial de los gastos de locomoción y reglas de compensación y absorción). Los resultados son una estimación orientativa previa a la validación final de nómina.
       </div>
     </div>
 
@@ -591,6 +667,39 @@
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
+
+    // Tabla de sesgo poblacional (artículo 30 del Convenio Colectivo de Mensajería)
+    const TRAMOS_POBLACION = [
+      { precio: 1.67, label: "Más de 1.500.000 habitantes" },
+      { precio: 1.25, label: "De 501.001 a 1.500.000 habitantes" },
+      { precio: 1.15, label: "De 301.001 a 500.000 habitantes" },
+      { precio: 1.03, label: "De 150.001 a 300.000 habitantes" },
+      { precio: 0.97, label: "Menos de 150.001 habitantes" }
+    ];
+
+    function detectarTramoPoblacion(precioDir) {
+      let mejor = TRAMOS_POBLACION[0];
+      let minDiff = Math.abs(precioDir - mejor.precio);
+      for (let i = 1; i < TRAMOS_POBLACION.length; i++) {
+        const diff = Math.abs(precioDir - TRAMOS_POBLACION[i].precio);
+        if (diff < minDiff) {
+          minDiff = diff;
+          mejor = TRAMOS_POBLACION[i];
+        }
+      }
+      return mejor;
+    }
+
+    // Actualizar estilo del selector Moto / Bici y recalcular si ya hay datos
+    document.querySelectorAll('input[name="vehiculo"]').forEach(radio => {
+      radio.addEventListener("change", function() {
+        document.getElementById("optMoto").classList.toggle("active", this.value === "moto");
+        document.getElementById("optBici").classList.toggle("active", this.value === "bici");
+        if (document.getElementById("resultadoSection").style.display === "block") {
+          ejecutarCalculo();
+        }
+      });
+    });
 
     function toNum(val) {
       if (val === undefined || val === null) return 0;
@@ -644,6 +753,7 @@
       const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
       const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
       const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,20}?(\d+)/i);
       const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*€/i);
@@ -657,6 +767,7 @@
         horas,
         tarifa_smi: tarifaSmi,
         direcciones,
+        num_direcciones: numDirecciones,
         espera,
         sobrepeso,
         distancia,
@@ -749,16 +860,23 @@
       return `<div class="row-item ${extraClass}"><span class="label-col">${label}</span><span class="val-col">${val}</span></div>`;
     }
 
-    function badgeCheck(condicion, textoOk = "✓ OK", textoDiff = "⚠ Revisar") {
+    function badgeCheck(condicion, textoOk = "Correcto", textoDiff = "⚠ Revisar") {
       return condicion
         ? `<span class="check-ok">✅ ${textoOk}</span>`
         : `<span class="check-warn">${textoDiff}</span>`;
     }
 
     function ejecutarCalculo() {
+      const vehiculo = document.querySelector('input[name="vehiculo"]:checked').value;
+      const factorGlc = vehiculo === "bici" ? 0.30 : 1.00;
+      const etiquetaGlc = vehiculo === "bici"
+        ? "GLC bici (30 % de convenio)"
+        : "GLC de convenio ((RUO×0,91)/0,78×0,19)";
+
       const horas = toNum(document.getElementById("horas").value);
       const tarifaSmi = toNum(document.getElementById("tarifa_smi").value) || 8.65;
       const direcciones = toNum(document.getElementById("direcciones").value);
+      const numDirecciones = Math.round(toNum(document.getElementById("num_direcciones").value));
       const espera = toNum(document.getElementById("espera").value);
       const sobrepeso = toNum(document.getElementById("sobrepeso").value);
       const distancia = toNum(document.getElementById("distancia").value);
@@ -772,7 +890,8 @@
 
       const smi = horas * tarifaSmi;
       const ruoReal = direcciones + espera + sobrepeso;
-      const glcCalc = ((ruoReal * 0.91) / 0.78) * 0.19;
+      const glcCalcBase = ((ruoReal * 0.91) / 0.78) * 0.19;
+      const glcCalc = glcCalcBase * factorGlc;
       const glcUsado = glcCorreoInput !== "" ? toNum(glcCorreoInput) : glcCalc;
       const totalSmiGl = smi + glcUsado;
       const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
@@ -781,6 +900,19 @@
       const glcOk = glcCorreoInput === "" || Math.abs(glcCalc - glcUsado) <= 0.15;
       const peligrosidadCalc = ruoReal * 0.05;
       const peligrosidadOk = Math.abs(peligrosidadCalc - peligrosidad) <= 0.15;
+
+      // Sesgo poblacional (artículo 30)
+      let zonaHtml = "";
+      if (numDirecciones > 0 && direcciones > 0) {
+        const precioDirReal = direcciones / numDirecciones;
+        const tramo = detectarTramoPoblacion(precioDirReal);
+        zonaHtml = `
+          <div class="zona-box">
+            📍 Tu zona de trabajo tiene una población de: <strong>${tramo.label}</strong><br />
+            💶 Tu precio por dirección es de: <strong>${fmt(tramo.precio)}</strong>
+          </div>
+        `;
+      }
 
       const ruoSinGlc = ruoReal - glcUsado;
       const diferenciaSmi = ruoSinGlc - smi;
@@ -835,6 +967,7 @@
         <div class="sub-box">
           <div class="sub-box-title">Bloque RUO mostrado en el correo</div>
           ${row("Precio por direcciones", fmt(direcciones))}
+          ${numDirecciones > 0 ? row("Número de direcciones", `${numDirecciones} dir`, "indent") : ""}
           ${row("Tiempo de espera", fmt(espera))}
           ${row("Exceso de peso", fmt(sobrepeso))}
           ${row("Distancia Recogida-entrega", fmt(distancia))}
@@ -844,8 +977,9 @@
         </div>
       `;
 
-      // DERECHA: DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
+      // DERECHA: SESGO POBLACIONAL, DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
       document.getElementById("colReal").innerHTML = `
+        ${zonaHtml}
         <div class="sub-box">
           <div class="sub-box-title">Desglose RUO real (3 variables de convenio)</div>
           ${row("Precio por direcciones", fmt(direcciones), "indent")}
@@ -855,9 +989,9 @@
         </div>
 
         <div class="sub-box">
-          <div class="sub-box-title">Validaciones de convenio</div>
+          <div class="sub-box-title">Validaciones de convenio (${vehiculo === "bici" ? "Bicicleta" : "Moto"})</div>
           ${row(
-            "GLC de convenio ((RUO×0,91)/0,78×0,19)",
+            etiquetaGlc,
             `${badgeCheck(glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
           )}
           ${row(
