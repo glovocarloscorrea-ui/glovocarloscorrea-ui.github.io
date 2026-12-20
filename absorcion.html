@@ -508,7 +508,6 @@
       return m[1].replace(/\s/g, "").replace(",", ".");
     }
 
-    // Reconstruye el texto de una página respetando filas visuales (coordenada Y)
     function extraerLineasVisuales(contentItems) {
       const filas = [];
       const toleranciaY = 6;
@@ -527,7 +526,6 @@
         fila.items.push({ x, str });
       }
 
-      // Ordenar filas de arriba a abajo (Y descendente en PDF)
       filas.sort((a, b) => b.y - a.y);
 
       return filas.map(f => {
@@ -555,8 +553,7 @@
           todasLasLineas = todasLasLineas.concat(lineasPagina);
         }
 
-        const fullText = todasLasLineas.join("
-");
+        const fullText = todasLasLineas.join("\n");
 
         const horas = extraerValor(fullText, /Horas trabajadas[^\d]{0,20}([\d.,]+)/i);
         const tarifaSmi = extraerValor(fullText, /Horas trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
@@ -565,7 +562,7 @@
         const sobrepeso = extraerValor(fullText, /exceso de peso[^\d]{0,20}([\d.,]+)\s*€/i);
         const distancia = extraerValor(fullText, /Distancia\s+Recogida[-–—\s]*entrega[^\d]{0,20}([\d.,]+)\s*€/i);
         const peligrosidad = extraerValor(fullText, /Peligrosidad[^\d]{0,20}([\d.,]+)\s*€/i);
-        const retos = extraerValor(fullText, /Retos[^\d]{0,20}([\d.,]+)\s*€/i);
+        const retos = extraerValor(fullText, /\bRetos\b[^\d]{0,20}([\d.,]+)\s*€/i);
         const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[^\d]{0,20}([\d.,]+)\s*€/i);
         const glcCorreo = extraerValor(fullText, /Gastos de locomoci[oó]n[^\d]{0,20}([\d.,]+)\s*€/i);
 
@@ -620,15 +617,13 @@
 
       if (horas <= 0 && direcciones <= 0) return;
 
-      // 1. Cálculos del correo / Glovo
       const smi = horas * tarifaSmi;
-      const ruoReal = direcciones + espera + sobrepeso; // 3 variables
+      const ruoReal = direcciones + espera + sobrepeso;
       const glcCalc = ((ruoReal * 0.91) / 0.78) * 0.19;
       const glcUsado = glcCorreoInput !== "" ? toNum(glcCorreoInput) : glcCalc;
       const totalSmiGl = smi + glcUsado;
       const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
 
-      // 2. Comparativa real (RUO sin GLC vs SMI)
       const ruoSinGlc = ruoReal - glcUsado;
       const diferenciaSmi = ruoSinGlc - smi;
       const incentivosGenerados = retos + distancia;
@@ -645,7 +640,6 @@
         complementoEmpresa = Math.max(0, huecoSmi - incentivosGenerados);
       }
 
-      // 3. Veredicto superior
       const veredictoBox = document.getElementById("veredictoBox");
       if (diferenciaSmi >= 0) {
         veredictoBox.className = "veredicto ok";
@@ -667,7 +661,6 @@
         `;
       }
 
-      // 4. Columna izquierda: lo que subió del correo de Glovo
       document.getElementById("colGlovo").innerHTML = [
         row("Horas trabajadas", `${horas.toFixed(2)} h`),
         row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi)),
@@ -682,7 +675,6 @@
         row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")
       ].join("");
 
-      // 5. Columna derecha: auditoría real según convenio
       document.getElementById("colReal").innerHTML = [
         row("RUO real (3 variables)", fmt(ruoReal), "highlight"),
         row("GLC de convenio ((RUO×0,91)/0,78×0,19)", fmt(glcCalc)),
