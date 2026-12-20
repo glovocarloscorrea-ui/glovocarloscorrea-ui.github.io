@@ -1226,7 +1226,7 @@
       const numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,20}?(\d+)/i);
       const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
-      const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*(?:€|km)?/i);
       const peligrosidad = extraerValor(fullText, /Peligrosidad[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
@@ -1495,6 +1495,7 @@
       `;
 
       actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
 
       const sec = document.getElementById("resultadoSection");
       sec.style.display = "block";
@@ -1506,21 +1507,32 @@
       ejecutarCalculo();
     });
 
-    document.getElementById("btnImprimir").addEventListener("click", function() {
-      actualizarCabeceraImpresion();
-      const tituloOriginal = document.title;
+    const TITULO_ORIGINAL = document.title;
+
+    function actualizarTituloArchivo() {
       const valFecha = document.getElementById("fecha_correo").value.trim();
       const info = calcularSemanaAnteriorISO(valFecha);
       if (info && info.semana) {
         const mSem = info.semana.match(/Semana\s+(\d+)/i);
-        document.title = mSem ? `Absorcion Sem ${mSem[1]}` : "Absorcion";
+        document.title = mSem ? `Analisis absorcion Sem ${mSem[1]}` : "Analisis absorcion";
       } else {
-        document.title = "Absorcion";
+        document.title = "Analisis absorcion";
       }
+    }
+
+    document.getElementById("fecha_correo").addEventListener("change", function() {
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
+    });
+
+    document.getElementById("btnImprimir").addEventListener("click", function() {
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
       window.print();
-      setTimeout(() => {
-        document.title = tituloOriginal;
-      }, 800);
+    });
+
+    window.addEventListener("afterprint", function() {
+      document.title = TITULO_ORIGINAL;
     });
 
     document.getElementById("btnBorrar").addEventListener("click", function() {
@@ -1536,6 +1548,7 @@
       document.getElementById("colReal").innerHTML = "";
       document.getElementById("veredictoBox").innerHTML = "";
       document.getElementById("resultadoSection").style.display = "none";
+      document.title = TITULO_ORIGINAL;
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
