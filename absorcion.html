@@ -640,7 +640,43 @@
       header,
       #auditForm,
       .result-actions,
-      footer {
+      
+      .incumplimientos-box {
+        margin-top: 10px !important;
+        padding: 9px 11px !important;
+        background: #fef2f2 !important;
+        border: 1px solid #ef4444 !important;
+        border-left: 4px solid #dc2626 !important;
+        border-radius: 6px !important;
+        break-inside: avoid !important;
+      }
+
+      .incumplimientos-title {
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        color: #991b1b !important;
+        margin-bottom: 5px !important;
+        padding-bottom: 3px !important;
+        border-bottom: 1px solid #fecaca !important;
+      }
+
+      .incumplimientos-list {
+        gap: 4px !important;
+        font-size: 9px !important;
+        line-height: 1.32 !important;
+        color: #0f172a !important;
+      }
+
+      .incumplimientos-list li strong {
+        color: #991b1b !important;
+      }
+
+      .incumplimientos-list li .art-ref {
+        color: #475569 !important;
+        font-size: 8.3px !important;
+      }
+
+footer {
         display: none !important;
       }
 
@@ -858,7 +894,48 @@
         color: #0f172a !important;
       }
 
-      .nota-legal {
+  
+    .incumplimientos-box {
+      margin-top: 16px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 5px solid var(--red);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .incumplimientos-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fca5a5;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+      padding-bottom: 5px;
+    }
+
+    .incumplimientos-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    .incumplimientos-list li strong {
+      color: #fecaca;
+    }
+
+    .incumplimientos-list li .art-ref {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-style: italic;
+    }
+
+    .nota-legal {
         margin-top: 8px !important;
         padding: 6px 8px !important;
         font-size: 8.5px !important;
@@ -1026,6 +1103,17 @@
       <div class="result-actions">
         <button type="button" class="btn-secondary btn-print" id="btnImprimir">🖨️ Imprimir / Guardar en PDF</button>
         <button type="button" class="btn-secondary btn-clear" id="btnBorrar">🗑️ Borrar todo y hacer otro análisis</button>
+      </div>
+
+      <div class="incumplimientos-box">
+        <div class="incumplimientos-title">Incumplimientos detectados</div>
+        <ul class="incumplimientos-list">
+          <li><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
+          <li><strong>2. Sesgo por zona (CAM):</strong> el precio depende de tu <strong>centro de trabajo</strong>, no de dónde repartas. Al estar toda la CAM en <strong>C/ Sierra Toledana 47 (Madrid)</strong> desde el 01/11/2026, todos deberían cobrar el máximo (<strong>1,73 €</strong>/dirección). <span class="art-ref">(Art. 30.1 Convenio)</span></li>
+          <li><strong>3. Sin plus de nocturnidad:</strong> el convenio solo prevé mañana y tarde. Trabajar después de las <strong>22:00 h</strong> obliga a pagar nocturnidad (+25 % habitual en el sector). <span class="art-ref">(Art. 20.A.1 Convenio; art. 36 ET)</span></li>
+          <li><strong>4. Absorción ilegal de extras:</strong> tus <strong>retos</strong>, <strong>distancia</strong> y <strong>peligrosidad</strong> no se pueden usar para rellenar el SMI. Tienen otra finalidad y se deberían cobrar aparte. <span class="art-ref">(Art. 26.5 ET; art. 33 Convenio)</span></li>
+          <li><strong>5. Km interurbanos sin contar:</strong> cada km entre municipios debería pagarse a <strong>0,26 €</strong> en tu RUO. Al ignorarlos, bajan tu RUO, tu peligrosidad y tus gastos de locomoción. <span class="art-ref">(Art. 26.3 y 30 Convenio)</span></li>
+        </ul>
       </div>
 
       <div class="nota-legal">
