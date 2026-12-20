@@ -492,7 +492,6 @@
     function toNum(val) {
       if (val === undefined || val === null) return 0;
       const clean = String(val).trim().replace(/\./g, (m, off, str) => {
-        // Si hay coma y punto, el punto es separador de miles
         return str.includes(",") ? "" : ".";
       }).replace(",", ".");
       const n = parseFloat(clean);
@@ -509,6 +508,34 @@
       return m[1].replace(/\s/g, "").replace(",", ".");
     }
 
+    // Reconstruye el texto de una página respetando filas visuales (coordenada Y)
+    function extraerLineasVisuales(contentItems) {
+      const filas = [];
+      const toleranciaY = 6;
+
+      for (const item of contentItems) {
+        const str = item.str ? item.str.trim() : "";
+        if (!str) continue;
+        const x = item.transform[4];
+        const y = item.transform[5];
+
+        let fila = filas.find(f => Math.abs(f.y - y) <= toleranciaY);
+        if (!fila) {
+          fila = { y, items: [] };
+          filas.push(fila);
+        }
+        fila.items.push({ x, str });
+      }
+
+      // Ordenar filas de arriba a abajo (Y descendente en PDF)
+      filas.sort((a, b) => b.y - a.y);
+
+      return filas.map(f => {
+        f.items.sort((a, b) => a.x - b.x);
+        return f.items.map(i => i.str).join(" ");
+      });
+    }
+
     document.getElementById("pdfInput").addEventListener("change", async function(e) {
       const file = e.target.files[0];
       const status = document.getElementById("pdfStatus");
@@ -519,25 +546,28 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = "";
+        let todasLasLineas = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
-          const pageText = content.items.map(item => item.str).join(" ");
-          fullText += " " + pageText;
+          const lineasPagina = extraerLineasVisuales(content.items);
+          todasLasLineas = todasLasLineas.concat(lineasPagina);
         }
 
-        const horas = extraerValor(fullText, /Horas trabajadas\s+([\d.,]+)/i);
-        const tarifaSmi = extraerValor(fullText, /Horas trabajadas\s*x\s*([\d.,]+)\s*€/i);
-        const direcciones = extraerValor(fullText, /Precio por direcciones\s*\|?\s*([\d.,]+)\s*€/i);
-        const espera = extraerValor(fullText, /Tiempo de espera\s*\|?\s*([\d.,]+)\s*€/i);
-        const sobrepeso = extraerValor(fullText, /exceso de peso\s*\|?\s*([\d.,]+)\s*€/i);
-        const distancia = extraerValor(fullText, /Distancia Recogida-entrega\s*\|?\s*([\d.,]+)\s*€/i);
-        const peligrosidad = extraerValor(fullText, /Peligrosidad\s*\|?\s*([\d.,]+)\s*€/i);
-        const retos = extraerValor(fullText, /Retos\s*\|?\s*([\d.,]+)\s*€/i);
-        const ruoCorreo = extraerValor(fullText, /TOTAL RUO:\s*\|?\s*([\d.,]+)\s*€/i);
-        const glcCorreo = extraerValor(fullText, /Gastos de locomoci[oó]n\s+([\d.,]+)\s*€/i);
+        const fullText = todasLasLineas.join("
+");
+
+        const horas = extraerValor(fullText, /Horas trabajadas[^\d]{0,20}([\d.,]+)/i);
+        const tarifaSmi = extraerValor(fullText, /Horas trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
+        const direcciones = extraerValor(fullText, /Precio por direcciones[^\d]{0,20}([\d.,]+)\s*€/i);
+        const espera = extraerValor(fullText, /Tiempo de espera(?!\s*excesiva)[^\d]{0,20}([\d.,]+)\s*€/i);
+        const sobrepeso = extraerValor(fullText, /exceso de peso[^\d]{0,20}([\d.,]+)\s*€/i);
+        const distancia = extraerValor(fullText, /Distancia\s+Recogida[-–—\s]*entrega[^\d]{0,20}([\d.,]+)\s*€/i);
+        const peligrosidad = extraerValor(fullText, /Peligrosidad[^\d]{0,20}([\d.,]+)\s*€/i);
+        const retos = extraerValor(fullText, /Retos[^\d]{0,20}([\d.,]+)\s*€/i);
+        const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[^\d]{0,20}([\d.,]+)\s*€/i);
+        const glcCorreo = extraerValor(fullText, /Gastos de locomoci[oó]n[^\d]{0,20}([\d.,]+)\s*€/i);
 
         let encontrados = 0;
         const map = {
@@ -600,7 +630,7 @@
 
       // 2. Comparativa real (RUO sin GLC vs SMI)
       const ruoSinGlc = ruoReal - glcUsado;
-      const diferenciaSmi = ruoSinGlc - smi; // Si es < 0, existe hueco salarial
+      const diferenciaSmi = ruoSinGlc - smi;
       const incentivosGenerados = retos + distancia;
 
       let huecoSmi = 0;
