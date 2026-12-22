@@ -630,6 +630,40 @@
       white-space: nowrap;
     }
 
+    .estimacion-box {
+      margin-top: 8px;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .estimacion-box .est-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .estimacion-box .est-sub {
+      display: block;
+      font-size: 0.76rem;
+      font-style: italic;
+      font-weight: 400;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .estimacion-box .est-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #facc15;
+      white-space: nowrap;
+    }
+
     .result-actions {
       display: flex;
       gap: 12px;
@@ -952,6 +986,30 @@
       .total-final-box .tf-val {
         font-size: 13.5px !important;
         color: #15803d !important;
+      }
+
+      .estimacion-box {
+        margin-top: 6px !important;
+        padding: 6px 10px !important;
+        border-radius: 6px !important;
+        background: #fefce8 !important;
+        border: 1px solid #ca8a04 !important;
+        break-inside: avoid !important;
+      }
+
+      .estimacion-box .est-label {
+        font-size: 9.5px !important;
+        color: #854d0e !important;
+      }
+
+      .estimacion-box .est-sub {
+        font-size: 8.5px !important;
+        color: #475569 !important;
+      }
+
+      .estimacion-box .est-val {
+        font-size: 11px !important;
+        color: #854d0e !important;
       }
 
       .veredicto.alerta {
@@ -1292,7 +1350,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.32 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.33 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1811,6 +1869,15 @@
           </div>
           <span class="tf-val">${fmt(totalCobroReal)}</span>
         </div>
+        ${(diferenciaSmi < 0 && absorbido > 0) ? `
+        <div class="estimacion-box">
+          <div>
+            <span class="est-label">Sin absorción de incentivos (estimación):</span>
+            <span class="est-sub">Esto es lo que cobrarías si Glovo no hiciera de las suyas.</span>
+          </div>
+          <span class="est-val">${fmt(smi + glcUsado + incentivosGenerados)}</span>
+        </div>
+        ` : ""}
       `;
 
       actualizarCabeceraImpresion();
