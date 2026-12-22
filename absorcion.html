@@ -972,6 +972,7 @@
         color: #0f172a !important;
       }
 
+
       .incumplimientos-box {
         margin-top: 8px !important;
         padding: 8px 11px !important;
@@ -1101,6 +1102,7 @@
       font-size: 0.76rem;
       font-style: italic;
     }
+
   </style>
 </head>
 <body>
@@ -1187,3 +1189,694 @@
           </div>
           <div class="field">
             <label for="num_direcciones">Número de direcciones (opcional)</label>
+            <input type="text" inputmode="numeric" id="num_direcciones" placeholder="Ej. 138" />
+            <span class="hint">Para calcular el tramo poblacional según art. 30</span>
+          </div>
+          <div class="field">
+            <label for="espera">Tiempo de espera (€) *</label>
+            <input type="text" inputmode="decimal" id="espera" placeholder="Ej. 20.19" required />
+          </div>
+          <div class="field">
+            <label for="sobrepeso">Pedidos con exceso de peso (€)</label>
+            <input type="text" inputmode="decimal" id="sobrepeso" placeholder="Ej. 0.00" value="0" />
+          </div>
+
+          <div class="section-divider">Otros conceptos que Glovo mezcla en el correo</div>
+          <div class="field">
+            <label for="distancia">Distancia Recogida-entrega (€)</label>
+            <input type="text" inputmode="decimal" id="distancia" placeholder="Ej. 4.96" value="0" />
+          </div>
+          <div class="field">
+            <label for="retos">Retos / Misiones (€)</label>
+            <input type="text" inputmode="decimal" id="retos" placeholder="Ej. 0.00" value="0" />
+          </div>
+          <div class="field">
+            <label for="peligrosidad">Peligrosidad (€)</label>
+            <input type="text" inputmode="decimal" id="peligrosidad" placeholder="Ej. 12.53" value="0" />
+          </div>
+
+          <div class="section-divider">Totales que muestra el correo (opcional, para cotejar)</div>
+          <div class="field">
+            <label for="glc_correo">Gastos de locomoción según correo (€)</label>
+            <input type="text" inputmode="decimal" id="glc_correo" placeholder="Ej. 16.67" />
+          </div>
+          <div class="field">
+            <label for="ruo_correo">TOTAL RUO según correo (€)</label>
+            <input type="text" inputmode="decimal" id="ruo_correo" placeholder="Ej. 268.15" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="submit" class="btn">ANALIZAR RUO REAL, GLC Y ABSORCIÓN</button>
+          <label class="stats-opt">
+            <input type="checkbox" id="enviarStats" checked />
+            Compartir solo las cifras anónimas del cálculo para estadísticas globales de la Sección Sindical
+          </label>
+        </div>
+      </div>
+    </form>
+
+    <!-- RESULTADO LADO A LADO -->
+    <div id="resultadoSection" class="card">
+      <div class="print-only-header">
+        <div class="print-title">Auditoría de Nómina y Absorción</div>
+        <div class="print-date" id="printDateRange">Periodo analizado: no especificado</div>
+      </div>
+      <h2>2. Comparativa lado a lado</h2>
+      <div id="veredictoBox" class="veredicto"></div>
+
+      <div class="side-by-side">
+        <div class="panel panel-glovo">
+          <h3>
+            <span>Resumen subido (Glovo)</span>
+            <span class="badge badge-blue">Datos del PDF</span>
+          </h3>
+          <div id="colGlovo"></div>
+        </div>
+
+        <div class="panel panel-real">
+          <h3>
+            <span>Auditoría real (Convenio)</span>
+            <span class="badge badge-yellow">Cálculo limpio</span>
+          </h3>
+          <div id="colReal"></div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-secondary btn-print" id="btnImprimir">🖨️ Imprimir / Guardar en PDF</button>
+        <button type="button" class="btn-secondary btn-clear" id="btnBorrar">🗑️ Borrar todo y hacer otro análisis</button>
+      </div>
+
+      <div class="incumplimientos-box">
+        <div class="incumplimientos-title">⚠️ INCUMPLIMIENTOS DETECTADOS</div>
+        <ul class="incumplimientos-list">
+          <li id="incumplimiento1"><strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>1,67 €</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km interurbanos, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span></li>
+          <li><strong>2. Sesgo por zona (CAM):</strong> el precio depende de tu <strong>centro de trabajo</strong>, no de dónde repartas. Al estar toda la CAM en <strong>C/ Sierra Toledana 47 (Madrid)</strong> desde el 01/11/2026, todos deberían cobrar el máximo (<strong>1,73 €</strong>/dirección). <span class="art-ref">(Art. 30.1 Convenio)</span></li>
+          <li><strong>3. Sin plus de nocturnidad:</strong> el convenio solo prevé mañana y tarde. Trabajar después de las <strong>22:00 h</strong> obliga a pagar nocturnidad (+25 % habitual en el sector). <span class="art-ref">(Art. 20.A.1 Convenio; art. 36 ET)</span></li>
+          <li><strong>4. Absorción ilegal de extras:</strong> tus <strong>retos</strong>, <strong>incentivo distancia</strong> y <strong>peligrosidad</strong> no se pueden usar para rellenar el SMI. Tienen otra finalidad y se deberían cobrar aparte. <span class="art-ref">(Art. 26.5 ET; art. 33 Convenio)</span></li>
+          <li><strong>5. Km interurbanos sin contar:</strong> cada km entre municipios debería pagarse a <strong>0,26 €</strong> en tu RUO. Al ignorarlos, bajan tu RUO, tu peligrosidad y tus gastos de locomoción. <span class="art-ref">(Art. 26.3 y 30 Convenio)</span></li>
+        </ul>
+      </div>
+
+      <div class="nota-legal">
+        <strong>Base normativa de referencia:</strong> cálculo realizado conforme a la estructura salarial del Convenio Colectivo Estatal de Empresas de Mensajería (artículos 30, 31 y 32: precio por dirección urgente según habitantes de la población, RUO, garantía mínima referenciada al SMI y gastos de locomoción con fórmula <code>((RUO × 0,91) / 0,78) × 0,19</code>; al 30 % para bicicleta) y el artículo 26.2 y 26.5 del Estatuto de los Trabajadores (naturaleza extrasalarial de los gastos de locomoción y reglas de compensación y absorción). Los resultados son una estimación orientativa previa a la validación final de nómina.
+      </div>
+    </div>
+
+    <footer>
+      <div>Herramienta informativa sindical. Tu PDF se lee localmente en tu navegador sin guardar datos personales; opcionalmente se envían cifras anónimas para estadísticas globales.</div>
+      <div style="margin-top: 14px; font-style: italic;">¿Has detectado algún error en los cálculos, en la lectura del PDF o en la visualización? Escríbenos indicándonos el problema (y, si puedes, adjunta una captura o el archivo) para poder corregirlo.</div>
+      <div style="margin-top: 14px; font-weight: 600; line-height: 1.65;">
+        <div>Sección Sindical UGT | Glovo Madrid</div>
+        <div>Delegado: Carlos Alberto Correa</div>
+        <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
+      </div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.31 · Diciembre 2026</div>
+    </footer>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Pega aquí la URL de tu aplicación web de Google Apps Script cuando la publiques
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzSDyi_kbrOe7JquDBV2VEHcdisQOgpasZQpUKxPjIjOfGBnCngS0afBpYem_eRhovmgQ/exec";
+
+    function enviarDatosAnonimos(payload) {
+      const check = document.getElementById("enviarStats");
+      if (!GOOGLE_SHEET_URL || (check && !check.checked)) return;
+      try {
+        fetch(GOOGLE_SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    // Tabla de sesgo poblacional (artículo 30 del Convenio Colectivo de Mensajería)
+    // Valores 2006 (BOE 12/12/2006) y revisión 2007 (BOE 26/02/2007)
+    const TRAMOS_POBLACION = [
+      { precio: 1.67, precio2007: 1.73, label: "más de 1.500.000 habitantes" },
+      { precio: 1.25, precio2007: 1.30, label: "501.001 a 1.500.000 habitantes" },
+      { precio: 1.15, precio2007: 1.19, label: "301.001 a 500.000 habitantes" },
+      { precio: 1.03, precio2007: 1.07, label: "150.001 a 300.000 habitantes" },
+      { precio: 0.97, precio2007: 1.01, label: "menos de 150.001 habitantes" }
+    ];
+
+    function detectarTramoPoblacion(precioDir) {
+      let mejor = TRAMOS_POBLACION[0];
+      let minDiff = Math.abs(precioDir - mejor.precio);
+      for (let i = 1; i < TRAMOS_POBLACION.length; i++) {
+        const diff = Math.abs(precioDir - TRAMOS_POBLACION[i].precio);
+        if (diff < minDiff) {
+          minDiff = diff;
+          mejor = TRAMOS_POBLACION[i];
+        }
+      }
+      return mejor;
+    }
+
+    // Actualizar estilo del selector Moto / Bici y recalcular si ya hay datos
+    document.querySelectorAll('input[name="vehiculo"]').forEach(radio => {
+      radio.addEventListener("change", function() {
+        document.getElementById("optMoto").classList.toggle("active", this.value === "moto");
+        document.getElementById("optBici").classList.toggle("active", this.value === "bici");
+        if (document.getElementById("resultadoSection").style.display === "block") {
+          ejecutarCalculo();
+        }
+      });
+    });
+
+    const MESES_ES = {
+      ene: 0, enero: 0,
+      feb: 1, febrero: 1,
+      mar: 2, marzo: 2,
+      abr: 3, abril: 3,
+      may: 4, mayo: 4,
+      jun: 5, junio: 5,
+      jul: 6, julio: 6,
+      ago: 7, agosto: 7,
+      sep: 8, sept: 8, septiembre: 8, set: 8, setiembre: 8,
+      oct: 9, octubre: 9,
+      nov: 10, noviembre: 10,
+      dic: 11, diciembre: 11
+    };
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function fmtDateES(d) {
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function toInputDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function detectarFechaCorreo(text) {
+      // 1) Formato "14 de diciembre de 2026" o "14 dic 2026"
+      const mTexto = text.match(/\b(\d{1,2})\s+(?:de\s+)?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t|tiembre)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\.?\s+(?:de\s+)?(20\d{2})\b/i);
+      if (mTexto) {
+        const dia = parseInt(mTexto[1], 10);
+        const mesKey = mTexto[2].toLowerCase().replace(".", "");
+        const mes = MESES_ES[mesKey];
+        const anio = parseInt(mTexto[3], 10);
+        if (mes !== undefined && dia >= 1 && dia <= 31) {
+          return toInputDate(new Date(anio, mes, dia));
+        }
+      }
+      // 2) Formato numérico DD/MM/YYYY o DD-MM-YYYY
+      const mNum = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+      if (mNum) {
+        const dia = parseInt(mNum[1], 10);
+        const mes = parseInt(mNum[2], 10) - 1;
+        const anio = parseInt(mNum[3], 10);
+        if (mes >= 0 && mes <= 11 && dia >= 1 && dia <= 31) {
+          return toInputDate(new Date(anio, mes, dia));
+        }
+      }
+      return null;
+    }
+
+    function calcularSemanaAnteriorISO(fechaStr) {
+      if (!fechaStr) return null;
+      const [y, m, d] = fechaStr.split("-").map(Number);
+      const fechaCorreo = new Date(y, m - 1, d);
+      if (isNaN(fechaCorreo.getTime())) return null;
+
+      // Día de la semana (lunes = 0 ... domingo = 6)
+      const diaSemana = (fechaCorreo.getDay() + 6) % 7;
+      // Lunes de la semana anterior
+      const lunesAnterior = new Date(fechaCorreo);
+      lunesAnterior.setDate(fechaCorreo.getDate() - diaSemana - 7);
+      // Domingo de la semana anterior
+      const domingoAnterior = new Date(lunesAnterior);
+      domingoAnterior.setDate(lunesAnterior.getDate() + 6);
+
+      // Número de semana ISO del lunes anterior
+      const tmp = new Date(Date.UTC(lunesAnterior.getFullYear(), lunesAnterior.getMonth(), lunesAnterior.getDate()));
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - (tmp.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      const isoYear = tmp.getUTCFullYear();
+
+      return {
+        correo: fmtDateES(fechaCorreo),
+        semana: `Semana ${weekNo} de ${isoYear}`,
+        rango: `Del ${fmtDateES(lunesAnterior)} al ${fmtDateES(domingoAnterior)}`
+      };
+    }
+
+    function actualizarCabeceraImpresion() {
+      const val = document.getElementById("fecha_correo").value.trim();
+      const el = document.getElementById("printDateRange");
+      const info = calcularSemanaAnteriorISO(val);
+      if (!info) {
+        el.textContent = "Fecha de llegada del correo: no especificada";
+        return;
+      }
+      el.innerHTML =
+        `<strong>Fecha de llegada del correo:</strong> ${info.correo}<br />` +
+        `<strong>Número de semana del año:</strong> ${info.semana}<br />` +
+        `<strong>Rango de fechas analizado:</strong> ${info.rango}`;
+    }
+
+    function toNum(val) {
+      if (val === undefined || val === null) return 0;
+      const clean = String(val).trim().replace(/\./g, (m, off, str) => {
+        return str.includes(",") ? "" : ".";
+      }).replace(",", ".");
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmt(n) {
+      return n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    function extraerValor(text, regex) {
+      const m = text.match(regex);
+      if (!m) return null;
+      return m[1].replace(/\s/g, "").replace(",", ".");
+    }
+
+    function extraerLineasVisuales(contentItems) {
+      const filas = [];
+      const toleranciaY = 12;
+
+      for (const item of contentItems) {
+        const str = item.str ? item.str.trim() : "";
+        if (!str) continue;
+        const x = item.transform[4];
+        const y = item.transform[5];
+
+        let fila = filas.find(f => Math.abs(f.y - y) <= toleranciaY);
+        if (!fila) {
+          fila = { y, items: [] };
+          filas.push(fila);
+        }
+        fila.items.push({ x, str });
+      }
+
+      filas.sort((a, b) => b.y - a.y);
+
+      return filas.map(f => {
+        f.items.sort((a, b) => a.x - b.x);
+        return f.items.map(i => i.str).join(" ");
+      });
+    }
+
+    function rellenarYCalcular(fullText, origen) {
+      const status = document.getElementById("pdfStatus");
+      const debugBox = document.getElementById("debugBox");
+
+      const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
+      const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
+      const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,20}?(\d+)/i);
+      const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*(?:€|km)?/i);
+      const peligrosidad = extraerValor(fullText, /Peligrosidad[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
+
+      const fechaDetectada = detectarFechaCorreo(fullText);
+      if (fechaDetectada) {
+        document.getElementById("fecha_correo").value = fechaDetectada;
+      }
+
+      let encontrados = 0;
+      const map = {
+        horas,
+        tarifa_smi: tarifaSmi,
+        direcciones,
+        num_direcciones: numDirecciones,
+        espera,
+        sobrepeso,
+        distancia,
+        peligrosidad,
+        retos,
+        ruo_correo: ruoCorreo,
+        glc_correo: glcCorreo
+      };
+
+      for (const [id, val] of Object.entries(map)) {
+        if (val !== null) {
+          document.getElementById(id).value = val;
+          encontrados++;
+        }
+      }
+
+      if (encontrados >= 4) {
+        status.innerHTML = `<span style='color:#22c55e;'>✔ Lectura completada vía ${origen} (${encontrados} campos rellenados). Revisa los números abajo.</span>`;
+        debugBox.style.display = "none";
+        ejecutarCalculo();
+      } else {
+        status.innerHTML = `<span style='color:#eab308;'>⚠️ Se detectaron ${encontrados} campos vía ${origen}. Mira el texto leído abajo (diagnóstico):</span>`;
+        debugBox.style.display = "block";
+        debugBox.textContent = fullText.trim()
+          ? fullText.slice(0, 1500)
+          : "(No se pudo detectar texto legible en la imagen o PDF)";
+      }
+    }
+
+    async function ejecutarOcrEnPdf(pdf, status) {
+      let textoOcr = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        status.innerHTML = `<span style='color:#eab308;'>🔍 El PDF es una imagen escaneada. Aplicando OCR en página ${i} de ${pdf.numPages}... (puede tardar unos segundos)</span>`;
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const { data: { text } } = await Tesseract.recognize(canvas, "spa");
+        textoOcr += "\n" + text;
+      }
+      return textoOcr;
+    }
+
+    document.getElementById("pdfInput").addEventListener("change", async function(e) {
+      const file = e.target.files[0];
+      const status = document.getElementById("pdfStatus");
+      const debugBox = document.getElementById("debugBox");
+      if (!file) return;
+
+      debugBox.style.display = "none";
+
+      try {
+        status.innerHTML = "<span style='color:#eab308;'>⏳ Leyendo PDF localmente...</span>";
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let todasLasLineas = [];
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const lineasPagina = extraerLineasVisuales(content.items);
+          todasLasLineas = todasLasLineas.concat(lineasPagina);
+        }
+
+        const fullText = todasLasLineas.join("\n");
+        if (fullText.trim().length < 30) {
+          const textoOcr = await ejecutarOcrEnPdf(pdf, status);
+          rellenarYCalcular(textoOcr, "OCR sobre PDF escaneado");
+        } else {
+          rellenarYCalcular(fullText, "texto PDF");
+        }
+      } catch (err) {
+        status.innerHTML = "<span style='color:#ef4444;'>❌ Error al leer el archivo PDF: " + err.message + "</span>";
+      }
+    });
+
+    function row(label, val, extraClass = "") {
+      return `<div class="row-item ${extraClass}"><span class="label-col">${label}</span><span class="val-col">${val}</span></div>`;
+    }
+
+    function badgeCheck(condicion, textoOk = "Correcto", textoDiff = "⚠ Revisar") {
+      return condicion
+        ? `<span class="check-ok">✅ ${textoOk}</span>`
+        : `<span class="check-warn">${textoDiff}</span>`;
+    }
+
+    function ejecutarCalculo() {
+      const vehiculo = document.querySelector('input[name="vehiculo"]:checked').value;
+      const factorGlc = vehiculo === "bici" ? 0.30 : 1.00;
+      const etiquetaGlc = vehiculo === "bici"
+        ? "GLC bici (30 % de convenio)"
+        : "GLC de convenio ((RUO×0,91)/0,78×0,19)";
+
+      const horas = toNum(document.getElementById("horas").value);
+      const tarifaSmi = toNum(document.getElementById("tarifa_smi").value) || 8.65;
+      const direcciones = toNum(document.getElementById("direcciones").value);
+      const numDirecciones = Math.round(toNum(document.getElementById("num_direcciones").value));
+      const espera = toNum(document.getElementById("espera").value);
+      const sobrepeso = toNum(document.getElementById("sobrepeso").value);
+      const distancia = toNum(document.getElementById("distancia").value);
+      const retos = toNum(document.getElementById("retos").value);
+      const peligrosidad = toNum(document.getElementById("peligrosidad").value);
+
+      const glcCorreoInput = document.getElementById("glc_correo").value.trim();
+      const ruoCorreoInput = document.getElementById("ruo_correo").value.trim();
+
+      if (horas <= 0 && direcciones <= 0) return;
+
+      const smi = horas * tarifaSmi;
+      const ruoReal = direcciones + espera + sobrepeso;
+      const glcCalcBase = ((ruoReal * 0.91) / 0.78) * 0.19;
+      const glcCalc = glcCalcBase * factorGlc;
+      const glcUsado = glcCorreoInput !== "" ? toNum(glcCorreoInput) : glcCalc;
+      const totalSmiGl = smi + glcUsado;
+      const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
+
+      // Verificaciones de exactitud (tolerancia ±0,15 € por redondeos internos)
+      const glcOk = glcCorreoInput === "" || Math.abs(glcCalc - glcUsado) <= 0.15;
+      const peligrosidadCalc = ruoReal * 0.05;
+      const peligrosidadOk = Math.abs(peligrosidadCalc - peligrosidad) <= 0.15;
+
+      // Sesgo poblacional (artículo 30)
+      let zonaHtml = "";
+      let tramoDetectado = TRAMOS_POBLACION[0];
+      if (numDirecciones > 0 && direcciones > 0) {
+        const precioDirReal = direcciones / numDirecciones;
+        tramoDetectado = detectarTramoPoblacion(precioDirReal);
+        zonaHtml = `
+          <div class="zona-box">
+            📍 Tu zona de trabajo tiene una población de: <strong>${tramoDetectado.label}</strong><br />
+            💶 Tu precio por dirección es de: <strong>${fmt(tramoDetectado.precio)}</strong>
+          </div>
+        `;
+      }
+
+      // Actualizar dinámicamente el punto 1 de INCUMPLIMIENTOS DETECTADOS
+      const inc1 = document.getElementById("incumplimiento1");
+      if (inc1) {
+        inc1.innerHTML = `<strong>1. Precios desactualizados:</strong> Glovo paga con la tabla de 2006 (<strong>${fmt(tramoDetectado.precio)}</strong>/dirección) en vez de la de 2007 (<strong>1,73 €</strong>/dirección, <strong>0,26 €</strong>/km interurbanos, <strong>0,86 €</strong> exceso peso y <strong>0,09 €</strong>/min espera). <span class="art-ref">(Art. 42.1 Convenio; BOE 26/02/2007)</span>`;
+      }
+
+      const ruoSinGlc = ruoReal - glcUsado;
+      const diferenciaSmi = ruoSinGlc - smi;
+      const incentivosGenerados = retos + distancia + peligrosidad;
+
+      let huecoSmi = 0;
+      let absorbido = 0;
+      let incentivoNetoNomina = incentivosGenerados;
+      let complementoEmpresa = 0;
+      let totalCobroReal = 0;
+
+      if (diferenciaSmi < 0) {
+        huecoSmi = Math.abs(diferenciaSmi);
+        absorbido = Math.min(huecoSmi, incentivosGenerados);
+        incentivoNetoNomina = incentivosGenerados - absorbido;
+        complementoEmpresa = Math.max(0, huecoSmi - incentivosGenerados);
+        totalCobroReal = smi + glcUsado + incentivoNetoNomina;
+      } else {
+        totalCobroReal = ruoReal + incentivosGenerados;
+      }
+
+      const veredictoBox = document.getElementById("veredictoBox");
+      if (diferenciaSmi >= 0) {
+        veredictoBox.className = "veredicto ok";
+        veredictoBox.innerHTML = `
+          <h3>✅ Sin absorción de incentivos (tu RUO neta supera al SMI)</h3>
+          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) supera al SMI garantizado (<strong>${fmt(smi)}</strong>) en <strong>${fmt(diferenciaSmi)}</strong>. No hay hueco salarial que tapar con tus retos o distancia.</p>
+        `;
+      } else if (absorbido > 0) {
+        veredictoBox.className = "veredicto alerta";
+        veredictoBox.innerHTML = `
+          <h3>⚠️ Absorción detectada: te quitarán ${fmt(absorbido)} de tus incentivos y/o complementos</h3>
+          <p>Tu RUO neta es de <strong>${fmt(ruoSinGlc)}</strong> y tu SMI es de <strong>${fmt(smi)}</strong>. Hay una diferencia por completar de <strong>${fmt(huecoSmi)}</strong>, por lo que la empresa utilizará <strong>${fmt(absorbido)}</strong> de tus incentivos <em>(retos, incentivo de distancia y peligrosidad)</em> para completar esa diferencia.</p>
+        `;
+      } else {
+        veredictoBox.className = "veredicto info";
+        veredictoBox.innerHTML = `
+          <h3>ℹ️ Por debajo del SMI sin incentivos que absorber</h3>
+          <p>Tu RUO salarial limpia (<strong>${fmt(ruoSinGlc)}</strong>) queda <strong>${fmt(huecoSmi)}</strong> por debajo del SMI garantizado (<strong>${fmt(smi)}</strong>). Al no haber retos ni distancia (o ser 0,00 €), se abona el bloque SMI + GLC.</p>
+        `;
+      }
+
+      // IZQUIERDA: DOS RECUADROS SEPARADOS (4 líneas arriba, 7 abajo)
+      document.getElementById("colGlovo").innerHTML = `
+        <div class="sub-box">
+          <div class="sub-box-title">Bloque SMI + Gastos de Locomoción</div>
+          ${row("Horas trabajadas", `${horas.toFixed(2)} h`)}
+          ${row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi))}
+          ${row("Gastos de locomoción (correo)", glcCorreoInput !== "" ? fmt(glcUsado) : `${fmt(glcCalc)} (est.)`)}
+          ${row("TOTAL SMI + GL", fmt(totalSmiGl), "highlight")}
+        </div>
+        <div class="sub-box">
+          <div class="sub-box-title">Bloque RUO mostrado en el correo</div>
+          ${row("Precio por direcciones", fmt(direcciones))}
+          ${numDirecciones > 0 ? row("Número de direcciones", `${numDirecciones} dir`, "indent") : ""}
+          ${row("Tiempo de espera", fmt(espera))}
+          ${row("Exceso de peso", fmt(sobrepeso))}
+          ${row("Distancia Recogida-entrega", fmt(distancia))}
+          ${row("Peligrosidad", fmt(peligrosidad))}
+          ${row("Retos / Misiones", fmt(retos))}
+          ${row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")}
+        </div>
+        ${zonaHtml}
+      `;
+
+      // DERECHA: SESGO POBLACIONAL, DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
+      document.getElementById("colReal").innerHTML = `
+        <div class="sub-box">
+          <div class="sub-box-title">Desglose RUO real (3 variables de convenio)</div>
+          ${row("Precio por direcciones", fmt(direcciones), "indent")}
+          ${row("Tiempo de espera", fmt(espera), "indent")}
+          ${row("Exceso de peso", fmt(sobrepeso), "indent")}
+          ${row("Sumatoria RUO real (3 variables)", fmt(ruoReal), "highlight")}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-title">Gastos de locomoción (${vehiculo === "bici" ? "Bici" : "Moto"})</div>
+          ${row(
+            etiquetaGlc,
+            `${badgeCheck(glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
+          )}
+          ${row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight")}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-title">Comparativa RUO Vs SMI y absorción</div>
+          ${row("SMI garantizado", fmt(smi))}
+          ${row("RUO neto", fmt(ruoSinGlc))}
+          ${row(
+            diferenciaSmi < 0 ? "Hueco hasta el SMI" : "Superávit sobre el SMI",
+            diferenciaSmi < 0 ? `-${fmt(huecoSmi)}` : `+${fmt(diferenciaSmi)}`,
+            diferenciaSmi < 0 ? "danger" : "success"
+          )}
+          <div class="sub-box-title" style="margin-top:10px;">Incentivos y complementos</div>
+          ${row("Retos", fmt(retos), "indent")}
+          ${row("Distancia Recogida-entrega", fmt(distancia), "indent")}
+          ${row(
+            "Peligrosidad (5 % de RUO real)",
+            `${badgeCheck(peligrosidadOk, "Correcto", "Revisar")} ${fmt(peligrosidad)}`,
+            "indent"
+          )}
+          ${row("Total incentivos y complementos", fmt(incentivosGenerados), "total-incentivos")}
+          ${(() => {
+            let badgeAbs = "";
+            if (absorbido > 0 && incentivoNetoNomina > 0) {
+              badgeAbs = `<span class="check-parcial">Absorción parcial</span>`;
+            } else if (absorbido > 0 && incentivoNetoNomina <= 0) {
+              badgeAbs = `<span class="check-total">Absorción total</span>`;
+            } else {
+              badgeAbs = `<span class="check-ok">✅ Sin absorción</span>`;
+            }
+            const valAbs = absorbido > 0 ? `${badgeAbs} -${fmt(absorbido)}` : `${badgeAbs} ${fmt(0)}`;
+            return row("Monto absorbido", valAbs, absorbido > 0 ? "danger" : "success");
+          })()}
+          ${row(
+            "Incentivos restantes en nómina",
+            fmt(incentivoNetoNomina),
+            incentivoNetoNomina > 0 ? "success" : ""
+          )}
+          ${row(
+            "Monto aún pendiente por absorber de otros retos y complementos",
+            fmt(diferenciaSmi < 0 ? complementoEmpresa : 0),
+            (diferenciaSmi < 0 && complementoEmpresa > 0) ? "warn" : ""
+          )}
+        </div>
+
+        <div class="total-final-box">
+          <div>
+            <span class="tf-label">Total real a cobrar esta semana</span>
+            <span class="tf-sub">${diferenciaSmi < 0 ? "SMI + GLC + incentivo neto tras absorción" : "RUO real + incentivos (sin absorción)"}</span>
+          </div>
+          <span class="tf-val">${fmt(totalCobroReal)}</span>
+        </div>
+      `;
+
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
+
+      const zonaSel = document.getElementById("zonaTrabajo").value || "No especificada";
+      const fechaInfo = calcularSemanaAnteriorISO(document.getElementById("fecha_correo").value.trim());
+      enviarDatosAnonimos({
+        fechaRegistro: new Date().toISOString(),
+        vehiculo,
+        zonaTrabajo: zonaSel,
+        semana: fechaInfo ? fechaInfo.semana : "No especificada",
+        horas,
+        direcciones,
+        numDirecciones,
+        tramoPoblacion: tramoDetectado ? tramoDetectado.label : "",
+        espera,
+        sobrepeso,
+        distancia,
+        retos,
+        peligrosidad,
+        ruoReal,
+        glc: glcUsado,
+        smi,
+        absorbido,
+        totalReal: totalCobroReal
+      });
+
+      const sec = document.getElementById("resultadoSection");
+      sec.style.display = "block";
+      sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("auditForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      ejecutarCalculo();
+    });
+
+    const TITULO_ORIGINAL = document.title;
+
+    function actualizarTituloArchivo() {
+      const valFecha = document.getElementById("fecha_correo").value.trim();
+      const info = calcularSemanaAnteriorISO(valFecha);
+      if (info && info.semana) {
+        const mSem = info.semana.match(/Semana\s+(\d+)/i);
+        document.title = mSem ? `Analisis absorcion Sem ${mSem[1]}` : "Analisis absorcion";
+      } else {
+        document.title = "Analisis absorcion";
+      }
+    }
+
+    document.getElementById("fecha_correo").addEventListener("change", function() {
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
+    });
+
+    document.getElementById("btnImprimir").addEventListener("click", function() {
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
+      window.print();
+    });
+
+    window.addEventListener("afterprint", function() {
+      document.title = TITULO_ORIGINAL;
+    });
+
+    document.getElementById("btnBorrar").addEventListener("click", function() {
+      document.getElementById("auditForm").reset();
+      document.getElementById("optMoto").classList.add("active");
+      document.getElementById("optBici").classList.remove("active");
+      document.getElementById("pdfInput").value = "";
+      document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Tu PDF se lee localmente y no se guarda ningún dato personal.";
+      const debugBox = document.getElementById("debugBox");
+      debugBox.style.display = "none";
+      debugBox.textContent = "";
+      document.getElementById("colGlovo").innerHTML = "";
+      document.getElementById("colReal").innerHTML = "";
+      document.getElementById("veredictoBox").innerHTML = "";
+      document.getElementById("resultadoSection").style.display = "none";
+      document.title = TITULO_ORIGINAL;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
