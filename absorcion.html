@@ -1342,7 +1342,8 @@
       </div>
 
       <div class="result-actions">
-        <button type="button" class="btn-secondary btn-print" id="btnImprimir">📥 Descargar informe</button>
+        <button type="button" class="btn-secondary btn-print" id="btnDescargarPdf">📄 Descargar informe (PDF)</button>
+        <button type="button" class="btn-secondary btn-print" id="btnDescargarJpg">🖼️ Descargar imagen (JPG)</button>
         <button type="button" class="btn-secondary btn-clear" id="btnBorrar">🗑️ Borrar todo y hacer otro análisis</button>
       </div>
 
@@ -1370,7 +1371,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.43 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.45 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1995,130 +1996,187 @@
       actualizarTituloArchivo();
     });
 
-    document.getElementById("btnImprimir").addEventListener("click", async function() {
+    async function generarCanvasInforme() {
+      actualizarCabeceraImpresion();
+      actualizarTituloArchivo();
+
+      const resSec = document.getElementById("resultadoSection");
+      const footer = document.querySelector("footer");
+
+      // Crear contenedor temporal en modo informe blanco A4 para capturar todo tal cual
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "fixed";
+      wrapper.style.left = "-9999px";
+      wrapper.style.top = "0";
+      wrapper.style.width = "1020px";
+      wrapper.style.background = "#ffffff";
+      wrapper.style.color = "#0f172a";
+      wrapper.style.padding = "24px 28px";
+      wrapper.style.fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      wrapper.style.boxSizing = "border-box";
+
+      const clone = resSec.cloneNode(true);
+      clone.style.display = "block";
+      clone.style.background = "#ffffff";
+      clone.style.border = "none";
+      clone.style.margin = "0";
+      clone.style.padding = "0";
+
+      const cloneActions = clone.querySelector(".result-actions");
+      if (cloneActions) cloneActions.remove();
+
+      const cloneHeader = clone.querySelector(".print-only-header");
+      if (cloneHeader) {
+        cloneHeader.style.display = "block";
+        cloneHeader.style.marginBottom = "12px";
+        cloneHeader.style.paddingBottom = "4px";
+        cloneHeader.style.borderBottom = "none";
+
+        const kicker = cloneHeader.querySelector(".print-kicker");
+        if (kicker) {
+          kicker.style.fontSize = "12px";
+          kicker.style.fontWeight = "500";
+          kicker.style.color = "#475569";
+          kicker.style.marginBottom = "2px";
+        }
+
+        const title = cloneHeader.querySelector(".print-title");
+        if (title) {
+          title.style.fontSize = "22px";
+          title.style.fontWeight = "800";
+          title.style.letterSpacing = "0.02em";
+          title.style.textTransform = "uppercase";
+          title.style.color = "#0f172a";
+          title.style.marginBottom = "8px";
+        }
+
+        const pDate = cloneHeader.querySelector(".print-date");
+        if (pDate) {
+          pDate.style.display = "grid";
+          pDate.style.gridTemplateColumns = "repeat(3, 1fr)";
+          pDate.style.background = "#f8fafc";
+          pDate.style.border = "1px solid #cbd5e1";
+          pDate.style.borderRadius = "8px";
+          pDate.style.padding = "8px 12px";
+          pDate.style.marginTop = "0";
+          pDate.style.fontSize = "12px";
+          pDate.style.lineHeight = "1.3";
+          pDate.style.color = "#0f172a";
+
+          const cells = pDate.querySelectorAll(".print-meta-cell");
+          cells.forEach((cell, idx) => {
+            cell.style.padding = idx === 0 ? "0 12px 0 0" : (idx === cells.length - 1 ? "0 0 0 12px" : "0 12px");
+            cell.style.borderRight = idx === cells.length - 1 ? "none" : "1px solid #cbd5e1";
+
+            const lbl = cell.querySelector(".print-meta-label");
+            if (lbl) {
+              lbl.style.display = "block";
+              lbl.style.fontSize = "11px";
+              lbl.style.color = "#475569";
+              lbl.style.marginBottom = "2px";
+            }
+
+            const val = cell.querySelector(".print-meta-val");
+            if (val) {
+              val.style.display = "block";
+              val.style.fontSize = "13px";
+              val.style.fontWeight = "700";
+              val.style.color = "#0f172a";
+            }
+          });
+        }
+      }
+
+      // Estilos claros de impresión en el clon
+      clone.querySelectorAll(".panel").forEach(p => {
+        p.style.background = "#f8fafc";
+        p.style.border = "1px solid #cbd5e1";
+        p.style.color = "#0f172a";
+      });
+      clone.querySelectorAll(".sub-box").forEach(b => {
+        b.style.background = "#ffffff";
+        b.style.border = "1px solid #e2e8f0";
+      });
+      clone.querySelectorAll(".sub-box-title").forEach(t => {
+        t.style.color = "#475569";
+        t.style.borderBottom = "1px solid #e2e8f0";
+      });
+      clone.querySelectorAll(".row-item .label-col, .row-item .val-col, h2, h3").forEach(el => {
+        if (!el.closest(".danger") && !el.closest(".success") && !el.closest(".warn")) {
+          el.style.color = "#0f172a";
+        }
+      });
+      clone.querySelectorAll(".row-item.danger .val-col").forEach(el => el.style.color = "#dc2626");
+      clone.querySelectorAll(".row-item.success .val-col").forEach(el => el.style.color = "#16a34a");
+      clone.querySelectorAll(".row-item.highlight").forEach(el => el.style.background = "#f1f5f9");
+      clone.querySelectorAll(".row-item.total-incentivos").forEach(el => el.style.background = "#e2e8f0");
+      clone.querySelectorAll(".zona-box").forEach(el => {
+        el.style.background = "#f0f9ff";
+        el.style.border = "1px solid #bae6fd";
+        el.style.color = "#0f172a";
+      });
+      clone.querySelectorAll(".total-final-box").forEach(el => {
+        el.style.background = "#f0fdf4";
+        el.style.border = "1px solid #16a34a";
+      });
+      clone.querySelectorAll(".total-final-box .tf-label, .total-final-box .tf-val").forEach(el => el.style.color = "#15803d");
+      clone.querySelectorAll(".total-final-box .tf-sub").forEach(el => el.style.color = "#475569");
+      clone.querySelectorAll(".estimacion-box").forEach(el => {
+        el.style.background = "#fefce8";
+        el.style.border = "1px solid #ca8a04";
+      });
+      clone.querySelectorAll(".estimacion-box .est-label, .estimacion-box .est-val").forEach(el => el.style.color = "#854d0e");
+      clone.querySelectorAll(".estimacion-box .est-sub").forEach(el => el.style.color = "#475569");
+      clone.querySelectorAll(".veredicto.alerta").forEach(el => { el.style.background = "#fef2f2"; el.style.borderColor = "#dc2626"; });
+      clone.querySelectorAll(".veredicto.ok").forEach(el => { el.style.background = "#f0fdf4"; el.style.borderColor = "#16a34a"; });
+      clone.querySelectorAll(".veredicto.info").forEach(el => { el.style.background = "#fefce8"; el.style.borderColor = "#ca8a04"; });
+      clone.querySelectorAll(".incumplimientos-box").forEach(el => {
+        el.style.background = "#fefce8";
+        el.style.border = "1px solid #ca8a04";
+        el.style.borderLeft = "4px solid #eab308";
+      });
+      clone.querySelectorAll(".incumplimientos-title").forEach(el => el.style.color = "#a16207");
+      clone.querySelectorAll(".incumplimientos-list").forEach(el => el.style.color = "#0f172a");
+      clone.querySelectorAll(".incumplimientos-list strong").forEach(el => el.style.color = "#854d0e");
+      clone.querySelectorAll(".incumplimientos-list .art-ref").forEach(el => el.style.color = "#475569");
+      clone.querySelectorAll(".nota-legal").forEach(el => {
+        el.style.background = "#f8fafc";
+        el.style.border = "1px solid #cbd5e1";
+        el.style.color = "#334155";
+      });
+
+      wrapper.appendChild(clone);
+
+      if (footer) {
+        const footerClone = footer.cloneNode(true);
+        footerClone.style.color = "#334155";
+        footerClone.style.borderTop = "1px solid #cbd5e1";
+        footerClone.style.marginTop = "14px";
+        footerClone.style.paddingTop = "10px";
+        footerClone.style.paddingBottom = "0";
+        wrapper.appendChild(footerClone);
+      }
+
+      document.body.appendChild(wrapper);
+
+      const canvas = await html2canvas(wrapper, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff"
+      });
+
+      document.body.removeChild(wrapper);
+      return canvas;
+    }
+
+    document.getElementById("btnDescargarPdf").addEventListener("click", async function() {
       const btn = this;
       const textoOriginal = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ Generando informe PDF...";
+      btn.textContent = "⏳ Generando PDF...";
 
       try {
-        actualizarCabeceraImpresion();
-        actualizarTituloArchivo();
-
-        const resSec = document.getElementById("resultadoSection");
-        const actions = resSec.querySelector(".result-actions");
-        const printHeader = resSec.querySelector(".print-only-header");
-        const footer = document.querySelector("footer");
-
-        // Crear contenedor temporal en modo informe blanco A4 para capturar todo tal cual
-        const wrapper = document.createElement("div");
-        wrapper.style.position = "fixed";
-        wrapper.style.left = "-9999px";
-        wrapper.style.top = "0";
-        wrapper.style.width = "1020px";
-        wrapper.style.background = "#ffffff";
-        wrapper.style.color = "#0f172a";
-        wrapper.style.padding = "24px 28px";
-        wrapper.style.fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-        wrapper.style.boxSizing = "border-box";
-
-        const clone = resSec.cloneNode(true);
-        clone.style.display = "block";
-        clone.style.background = "#ffffff";
-        clone.style.border = "none";
-        clone.style.margin = "0";
-        clone.style.padding = "0";
-
-        const cloneActions = clone.querySelector(".result-actions");
-        if (cloneActions) cloneActions.remove();
-
-        const cloneHeader = clone.querySelector(".print-only-header");
-        if (cloneHeader) {
-          cloneHeader.style.display = "block";
-          cloneHeader.style.marginBottom = "10px";
-          cloneHeader.style.borderBottom = "none";
-        }
-
-        // Estilos claros de impresión en el clon
-        clone.querySelectorAll(".panel").forEach(p => {
-          p.style.background = "#f8fafc";
-          p.style.border = "1px solid #cbd5e1";
-          p.style.color = "#0f172a";
-        });
-        clone.querySelectorAll(".sub-box").forEach(b => {
-          b.style.background = "#ffffff";
-          b.style.border = "1px solid #e2e8f0";
-        });
-        clone.querySelectorAll(".sub-box-title").forEach(t => {
-          t.style.color = "#475569";
-          t.style.borderBottom = "1px solid #e2e8f0";
-        });
-        clone.querySelectorAll(".row-item .label-col, .row-item .val-col, h2, h3").forEach(el => {
-          if (!el.closest(".danger") && !el.closest(".success") && !el.closest(".warn")) {
-            el.style.color = "#0f172a";
-          }
-        });
-        clone.querySelectorAll(".row-item.danger .val-col").forEach(el => el.style.color = "#dc2626");
-        clone.querySelectorAll(".row-item.success .val-col").forEach(el => el.style.color = "#16a34a");
-        clone.querySelectorAll(".row-item.highlight").forEach(el => el.style.background = "#f1f5f9");
-        clone.querySelectorAll(".row-item.total-incentivos").forEach(el => el.style.background = "#e2e8f0");
-        clone.querySelectorAll(".zona-box").forEach(el => {
-          el.style.background = "#f0f9ff";
-          el.style.border = "1px solid #bae6fd";
-          el.style.color = "#0f172a";
-        });
-        clone.querySelectorAll(".total-final-box").forEach(el => {
-          el.style.background = "#f0fdf4";
-          el.style.border = "1px solid #16a34a";
-        });
-        clone.querySelectorAll(".total-final-box .tf-label, .total-final-box .tf-val").forEach(el => el.style.color = "#15803d");
-        clone.querySelectorAll(".total-final-box .tf-sub").forEach(el => el.style.color = "#475569");
-        clone.querySelectorAll(".estimacion-box").forEach(el => {
-          el.style.background = "#fefce8";
-          el.style.border = "1px solid #ca8a04";
-        });
-        clone.querySelectorAll(".estimacion-box .est-label, .estimacion-box .est-val").forEach(el => el.style.color = "#854d0e");
-        clone.querySelectorAll(".estimacion-box .est-sub").forEach(el => el.style.color = "#475569");
-        clone.querySelectorAll(".veredicto.alerta").forEach(el => { el.style.background = "#fef2f2"; el.style.borderColor = "#dc2626"; });
-        clone.querySelectorAll(".veredicto.ok").forEach(el => { el.style.background = "#f0fdf4"; el.style.borderColor = "#16a34a"; });
-        clone.querySelectorAll(".veredicto.info").forEach(el => { el.style.background = "#fefce8"; el.style.borderColor = "#ca8a04"; });
-        clone.querySelectorAll(".incumplimientos-box").forEach(el => {
-          el.style.background = "#fefce8";
-          el.style.border = "1px solid #ca8a04";
-          el.style.borderLeft = "4px solid #eab308";
-        });
-        clone.querySelectorAll(".incumplimientos-title").forEach(el => el.style.color = "#a16207");
-        clone.querySelectorAll(".incumplimientos-list").forEach(el => el.style.color = "#0f172a");
-        clone.querySelectorAll(".incumplimientos-list strong").forEach(el => el.style.color = "#854d0e");
-        clone.querySelectorAll(".incumplimientos-list .art-ref").forEach(el => el.style.color = "#475569");
-        clone.querySelectorAll(".nota-legal").forEach(el => {
-          el.style.background = "#f8fafc";
-          el.style.border = "1px solid #cbd5e1";
-          el.style.color = "#334155";
-        });
-
-        wrapper.appendChild(clone);
-
-        if (footer) {
-          const footerClone = footer.cloneNode(true);
-          footerClone.style.color = "#334155";
-          footerClone.style.borderTop = "1px solid #cbd5e1";
-          footerClone.style.marginTop = "14px";
-          footerClone.style.paddingTop = "10px";
-          footerClone.style.paddingBottom = "0";
-          wrapper.appendChild(footerClone);
-        }
-
-        document.body.appendChild(wrapper);
-
-        const canvas = await html2canvas(wrapper, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff"
-        });
-
-        document.body.removeChild(wrapper);
-
+        const canvas = await generarCanvasInforme();
         const imgData = canvas.toDataURL("image/jpeg", 0.95);
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF("p", "mm", "a4");
@@ -2141,6 +2199,30 @@
         pdf.save(nombreArchivo);
       } catch (err) {
         alert("No se pudo generar el PDF automáticamente: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+      }
+    });
+
+    document.getElementById("btnDescargarJpg").addEventListener("click", async function() {
+      const btn = this;
+      const textoOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Generando JPG...";
+
+      try {
+        const canvas = await generarCanvasInforme();
+        const imgData = canvas.toDataURL("image/jpeg", 0.95);
+        const nombreArchivo = (document.title || "Analisis absorcion").replace(/[\\/:*?"<>|]/g, "") + ".jpg";
+        const link = document.createElement("a");
+        link.href = imgData;
+        link.download = nombreArchivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        alert("No se pudo generar la imagen JPG automáticamente: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = textoOriginal;
