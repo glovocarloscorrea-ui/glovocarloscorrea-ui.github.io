@@ -733,23 +733,23 @@
     }
 
     @media print {
-      * {
+      *, *::before, *::after {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        font-family: "Liberation Sans", "DejaVu Sans", Helvetica, Arial, sans-serif !important;
       }
 
       @page {
         size: A4 portrait;
-        margin: 4mm;
+        margin: 3mm;
       }
 
       body {
         background: #ffffff !important;
         color: #0f172a !important;
         padding: 0 !important;
-        font-family: Arial, Helvetica, sans-serif !important;
-        font-size: 9.6px !important;
-        line-height: 1.25 !important;
+        font-size: 10.6px !important;
+        line-height: 1.32 !important;
       }
 
       .top-nav,
@@ -761,12 +761,12 @@
 
       footer {
         display: block !important;
-        margin-top: 6px !important;
-        padding-top: 4px !important;
+        margin-top: 8px !important;
+        padding-top: 6px !important;
         padding-bottom: 0 !important;
         border-top: 1px solid #cbd5e1 !important;
-        font-size: 7.6px !important;
-        line-height: 1.22 !important;
+        font-size: 8.5px !important;
+        line-height: 1.3 !important;
         color: #334155 !important;
         text-align: center !important;
         break-inside: avoid !important;
@@ -937,9 +937,9 @@
       }
 
       .row-item {
-        padding: 2px 0 !important;
-        font-size: 8.8px !important;
-        line-height: 1.2 !important;
+        padding: 3.5px 0 !important;
+        font-size: 9.8px !important;
+        line-height: 1.28 !important;
         gap: 4px !important;
         border-bottom: 1px dashed #e2e8f0 !important;
       }
@@ -1057,9 +1057,9 @@
       }
 
       .incumplimientos-list {
-        gap: 2px !important;
-        font-size: 8.2px !important;
-        line-height: 1.25 !important;
+        gap: 4px !important;
+        font-size: 9.2px !important;
+        line-height: 1.34 !important;
         color: #0f172a !important;
       }
 
@@ -1077,10 +1077,10 @@
       .incumplimientos-list li .art-ref { color: #475569 !important; font-size: 7px !important; }
 
       .nota-legal {
-        margin-top: 6px !important;
-        padding: 5px 8px !important;
-        font-size: 7.8px !important;
-        line-height: 1.22 !important;
+        margin-top: 8px !important;
+        padding: 7px 10px !important;
+        font-size: 8.8px !important;
+        line-height: 1.3 !important;
         background: #f8fafc !important;
         border: 1px solid #cbd5e1 !important;
         color: #334155 !important;
@@ -1363,7 +1363,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.39 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.40 · Diciembre 2026</div>
     </footer>
   </div>
 
