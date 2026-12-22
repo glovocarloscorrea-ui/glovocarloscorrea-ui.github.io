@@ -742,9 +742,8 @@
         background: #ffffff !important;
         color: #0f172a !important;
         padding: 0 !important;
-        font-size: 9.5px !important;
-        line-height: 1.2 !important;
-        zoom: 0.90;
+        font-size: 10.5px !important;
+        line-height: 1.32 !important;
       }
 
       .top-nav,
@@ -790,19 +789,65 @@
 
       .print-only-header {
         display: block !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 10px !important;
         padding-bottom: 6px !important;
-        border-bottom: 2px solid #0f172a !important;
+        border-bottom: none !important;
+      }
+
+      .print-only-header .print-kicker {
+        font-size: 10px !important;
+        font-weight: 500 !important;
+        color: #475569 !important;
+        margin-bottom: 1px !important;
       }
 
       .print-only-header .print-title {
-        font-size: 15px !important;
-        margin-bottom: 2px !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.02em !important;
+        text-transform: uppercase !important;
+        color: #0f172a !important;
+        margin-bottom: 6px !important;
       }
 
       .print-only-header .print-date {
-        font-size: 10.5px !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        padding: 7px 10px !important;
+        font-size: 10px !important;
         line-height: 1.35 !important;
+        color: #0f172a !important;
+      }
+
+      .print-only-header .print-meta-cell {
+        padding: 0 10px !important;
+        border-right: 1px solid #cbd5e1 !important;
+      }
+
+      .print-only-header .print-meta-cell:first-child {
+        padding-left: 0 !important;
+      }
+
+      .print-only-header .print-meta-cell:last-child {
+        padding-right: 0 !important;
+        border-right: none !important;
+      }
+
+      .print-only-header .print-meta-label {
+        display: block !important;
+        font-size: 8.5px !important;
+        color: #475569 !important;
+        margin-bottom: 1px !important;
+      }
+
+      .print-only-header .print-meta-val {
+        display: block !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
       }
 
       #resultadoSection h2 {
@@ -1061,8 +1106,8 @@
 
       .incumplimientos-list {
         gap: 3px !important;
-        font-size: 8.2px !important;
-        line-height: 1.3 !important;
+        font-size: 9px !important;
+        line-height: 1.35 !important;
         color: #0f172a !important;
       }
 
@@ -1306,6 +1351,7 @@
     <!-- RESULTADO LADO A LADO -->
     <div id="resultadoSection" class="card">
       <div class="print-only-header">
+        <div class="print-kicker">Sección Sindical UGT | Glovo Madrid</div>
         <div class="print-title">Auditoría de Nómina y Absorción</div>
         <div class="print-date" id="printDateRange">Periodo analizado: no especificado</div>
       </div>
@@ -1359,7 +1405,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.35 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.36 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1508,9 +1554,9 @@
         return;
       }
       el.innerHTML =
-        `<strong>Fecha de llegada del correo:</strong> ${info.correo}<br />` +
-        `<strong>Número de semana del año:</strong> ${info.semana}<br />` +
-        `<strong>Rango de fechas analizado:</strong> ${info.rango}`;
+        `<div class="print-meta-cell"><span class="print-meta-label">Fecha de llegada del correo:</span><span class="print-meta-val">${info.correo}</span></div>` +
+        `<div class="print-meta-cell"><span class="print-meta-label">Número de semana del año:</span><span class="print-meta-val">${info.semana}</span></div>` +
+        `<div class="print-meta-cell"><span class="print-meta-label">Rango de fechas analizado:</span><span class="print-meta-val">${info.rango}</span></div>`;
     }
 
     function toNum(val) {
