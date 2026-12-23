@@ -1620,7 +1620,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.53 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.55 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1875,9 +1875,9 @@
         smiCorreo = extraerValor(fullText, /SMI\s*\(Horas\s+trabajadas[\s\S]{0,60}?([\d.,]+)\s*€/i);
       }
       const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
-      let numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[^\d\r\n€]{0,40}(\d{1,4})\b/i);
+      let numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s|\-:]*(\d{1,4})\b(?!\s*(?:€|min|km|%))/i);
       if (numDirecciones === null) {
-        const mDirLine = fullText.match(/N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,60}?(\d{1,4})\b(?!\s*(?:€|min|km|%))/i);
+        const mDirLine = fullText.match(/N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,80}?[|\s:]+(\d{1,4})\b(?!\s*(?:€|min|km|%))/i);
         if (mDirLine) numDirecciones = mDirLine[1];
       }
       const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
@@ -1897,15 +1897,6 @@
         glcCorreo = extraerValor(fullText, /(?:GLC|locomoci[oó]n|kilometraje)[^\n\r€\d]{0,45}?([\d.,]+)\s*€/i);
       }
 
-      // Respaldo de cuadre: si TOTAL RUO está presente y retos no cuadra con la suma, corregir con la diferencia
-      if (ruoCorreo !== null && direcciones !== null) {
-        const sumaSinRetos = toNum(direcciones) + toNum(espera) + toNum(sobrepeso) + toNum(distancia) + toNum(peligrosidad);
-        const diffRetos = +(toNum(ruoCorreo) - sumaSinRetos).toFixed(2);
-        const retosNum = retos !== null ? toNum(retos) : null;
-        if (diffRetos >= 0 && (retosNum === null || Math.abs(retosNum - diffRetos) > 0.15)) {
-          retos = diffRetos.toFixed(2);
-        }
-      }
 
       const fechaDetectada = detectarFechaCorreo(fullText);
       if (fechaDetectada) {
