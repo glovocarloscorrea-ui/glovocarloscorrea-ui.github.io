@@ -1151,16 +1151,6 @@
       }
     }
 
-    .nota-legal {
-        margin-top: 8px !important;
-        padding: 6px 8px !important;
-        font-size: 8.5px !important;
-        line-height: 1.3 !important;
-        background: #f8fafc !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #334155 !important;
-        break-inside: avoid !important;
-      }
     }
 
     .nota-legal {
@@ -1549,6 +1539,10 @@
 
           <div class="section-divider">Totales que muestra el correo (opcional, para cotejar)</div>
           <div class="field">
+            <label for="smi_correo">SMI según correo (€)</label>
+            <input type="text" inputmode="decimal" id="smi_correo" placeholder="Ej. 297.18" />
+          </div>
+          <div class="field">
             <label for="glc_correo">Gastos de locomoción según correo (€)</label>
             <input type="text" inputmode="decimal" id="glc_correo" placeholder="Ej. 16.67" />
           </div>
@@ -1626,7 +1620,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.51 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.52 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1696,6 +1690,15 @@
         msgEl.textContent = "";
       }
       return true;
+    }
+
+    function setVehiculoUI(valor) {
+      document.querySelectorAll('input[name="vehiculo"]').forEach(r => {
+        r.checked = (r.value === valor);
+      });
+      document.getElementById("optMoto").classList.toggle("active", valor === "moto");
+      document.getElementById("optCoche").classList.toggle("active", valor === "coche");
+      document.getElementById("optBici").classList.toggle("active", valor === "bici");
     }
 
     document.querySelectorAll('input[name="vehiculo"]').forEach(radio => {
@@ -1867,8 +1870,16 @@
 
       const horas = extraerValor(fullText, /Horas\s+trabajadas[\s\S]{0,30}?([\d.,]+)\s*(?:horas|h\b)?/i);
       const tarifaSmi = extraerValor(fullText, /Horas\s+trabajadas\s*[x×]\s*([\d.,]+)\s*€/i);
+      let smiCorreo = extraerValor(fullText, /SMI\s*\(Horas\s+trabajadas[\s\S]{0,45}?\)\s*([\d.,]+)\s*€/i);
+      if (smiCorreo === null) {
+        smiCorreo = extraerValor(fullText, /SMI\s*\(Horas\s+trabajadas[\s\S]{0,60}?([\d.,]+)\s*€/i);
+      }
       const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
-      const numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,20}?(\d+)/i);
+      let numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,35}?(\d+)/i);
+      if (numDirecciones === null) {
+        const mDirLine = fullText.match(/N[uú]mero\s+(?:de\s+)?direcciones[^\n\r]*[\r\n]+\s*(\d+)/i);
+        if (mDirLine) numDirecciones = mDirLine[1];
+      }
       const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const sobrepeso = extraerValor(fullText, /exceso\s+de\s+peso[\s\S]{0,30}?([\d.,]+)\s*€/i);
       const distancia = extraerValor(fullText, /Distancia\s+Recogida[\s\S]{0,20}?entrega[\s\S]{0,30}?([\d.,]+)\s*(?:€|km)?/i);
@@ -1912,6 +1923,7 @@
         distancia,
         peligrosidad,
         retos,
+        smi_correo: smiCorreo,
         ruo_correo: ruoCorreo,
         glc_correo: glcCorreo
       };
@@ -1950,9 +1962,7 @@
             if (diffBici < diffMoto && diffBici <= 1.5) {
               const optBiciRadio = document.querySelector('input[name="vehiculo"][value="bici"]');
               if (optBiciRadio && !optBiciRadio.checked) {
-                optBiciRadio.checked = true;
-                document.getElementById("optBici").classList.add("active");
-                document.getElementById("optMoto").classList.remove("active");
+                setVehiculoUI("bici");
               }
             }
           }
@@ -2097,6 +2107,7 @@
       const retos = toNum(document.getElementById("retos").value);
       const peligrosidad = toNum(document.getElementById("peligrosidad").value);
 
+      const smiCorreoInput = document.getElementById("smi_correo").value.trim();
       const glcCorreoInput = document.getElementById("glc_correo").value.trim();
       const ruoCorreoInput = document.getElementById("ruo_correo").value.trim();
 
@@ -2107,7 +2118,8 @@
       const glcCalcBase = ((ruoReal * 0.91) / 0.78) * 0.19;
       const glcCalc = glcCalcBase * factorGlc;
       const glcUsado = glcCorreoInput !== "" ? toNum(glcCorreoInput) : glcCalc;
-      const totalSmiGl = smi + glcUsado;
+      const smiCorreoUsado = smiCorreoInput !== "" ? toNum(smiCorreoInput) : smi;
+      const totalSmiGl = smiCorreoUsado + glcUsado;
       const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
 
       // Verificaciones de exactitud (tolerancia ±0,15 € por redondeos internos)
@@ -2120,6 +2132,22 @@
       // Sesgo poblacional (artículo 30)
       let zonaHtml = "";
       let tramoDetectado = TRAMOS_POBLACION[0];
+      const ZONA_PRECIO_REF = {
+        "(MAD) MADRID CENTRO": 1.67,
+        "(NEM) MADRID NORESTE": 1.67,
+        "(NOM) MADRID NORTE": 1.67,
+        "(SOM) LEGANES - GETAFE": 1.15,
+        "(MOS) MOSTOLES - ALCORCON": 1.15,
+        "(HEN) ALCALA DE HENARES": 1.03,
+        "(FDA) FUENLABRADA": 1.03,
+        "(PIN) PARLA - PINTO": 0.97,
+        "(RAR) RIVAS - ARGANDA": 0.97,
+        "(AJZ) ARANJUEZ": 0.97,
+        "(CVI) COLLADO DE VILLALBA": 0.97,
+        "(COL) COLMENAR VIEJO": 0.97,
+        "(TCC) TRES CANTOS": 0.97,
+        "(VAC) VALDEMORO - CIEMPOZUELOS": 0.97
+      };
       if (numDirecciones > 0 && direcciones > 0) {
         const precioDirReal = direcciones / numDirecciones;
         tramoDetectado = detectarTramoPoblacion(precioDirReal);
@@ -2127,6 +2155,14 @@
           <div class="zona-box">
             📍 Tu zona de trabajo tiene una población de: <strong>${tramoDetectado.label}</strong><br />
             💶 Tu precio por dirección es de: <strong>${fmt(tramoDetectado.precio)}</strong>
+          </div>
+        `;
+      } else if (zonaSelVal && ZONA_PRECIO_REF[zonaSelVal] !== undefined) {
+        tramoDetectado = detectarTramoPoblacion(ZONA_PRECIO_REF[zonaSelVal]);
+        zonaHtml = `
+          <div class="zona-box">
+            📍 Tu zona de trabajo tiene una población de: <strong>${tramoDetectado.label}</strong><br />
+            💶 Tu precio por dirección es de: <strong>${fmt(tramoDetectado.precio)}</strong> <span class="zona-sub">(Referencia por zona seleccionada al no detectarse nº de direcciones en el PDF)</span>
           </div>
         `;
       }
@@ -2223,7 +2259,7 @@
         <div class="sub-box">
           <div class="sub-box-title">Bloque SMI + Gastos de Locomoción</div>
           ${row("Horas trabajadas", `${horas.toFixed(2)} h`)}
-          ${row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, fmt(smi))}
+          ${row(`SMI (${horas.toFixed(2)} h × ${tarifaSmi.toFixed(2)} €)`, smiCorreoInput !== "" ? fmt(smiCorreoUsado) : `${fmt(smi)} (est.)`)}
           ${row("Gastos de locomoción (correo)", glcCorreoInput !== "" ? fmt(glcUsado) : `${fmt(glcCalc)} (est.)`)}
           ${row("TOTAL SMI + GL", fmt(totalSmiGl), "highlight")}
         </div>
@@ -2660,6 +2696,7 @@
       document.getElementById("optBici").classList.remove("active");
       const msgEl = document.getElementById("validationMsg");
       if (msgEl) { msgEl.style.display = "none"; msgEl.textContent = ""; }
+      document.getElementById("smi_correo").value = "";
       document.getElementById("pdfInput").value = "";
       document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Tu PDF se lee localmente y no se guarda ningún dato personal.";
       const debugBox = document.getElementById("debugBox");
