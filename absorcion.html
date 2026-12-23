@@ -1371,7 +1371,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.45 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.46 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -2009,6 +2009,8 @@
       wrapper.style.left = "-9999px";
       wrapper.style.top = "0";
       wrapper.style.width = "1020px";
+      wrapper.style.minWidth = "1020px";
+      wrapper.style.maxWidth = "1020px";
       wrapper.style.background = "#ffffff";
       wrapper.style.color = "#0f172a";
       wrapper.style.padding = "24px 28px";
@@ -2024,6 +2026,15 @@
 
       const cloneActions = clone.querySelector(".result-actions");
       if (cloneActions) cloneActions.remove();
+
+      // Forzar siempre comparativa lado a lado en exportaciones (PDF y JPG), sin importar el ancho del móvil
+      const cloneSideBySide = clone.querySelector(".side-by-side");
+      if (cloneSideBySide) {
+        cloneSideBySide.style.display = "grid";
+        cloneSideBySide.style.gridTemplateColumns = "1fr 1fr";
+        cloneSideBySide.style.gap = "16px";
+        cloneSideBySide.style.alignItems = "start";
+      }
 
       const cloneHeader = clone.querySelector(".print-only-header");
       if (cloneHeader) {
@@ -2162,7 +2173,8 @@
       const canvas = await html2canvas(wrapper, {
         scale: 2,
         useCORS: true,
-        backgroundColor: "#ffffff"
+        backgroundColor: "#ffffff",
+        windowWidth: 1020
       });
 
       document.body.removeChild(wrapper);
