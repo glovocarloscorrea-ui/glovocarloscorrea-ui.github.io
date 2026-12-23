@@ -1180,6 +1180,152 @@
       font-style: italic;
     }
 
+  
+    /* === v49: Selectores horizontales en 3 columnas + cajita UTR amarilla === */
+    .selectors-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1.25fr;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+
+    .selector-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .selector-col + .selector-col {
+      border-left: 1px solid var(--card-border);
+      padding-left: 14px;
+    }
+
+    .selector-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req-star {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .selectors-grid .vehiculo-selector {
+      margin-bottom: 0;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .selectors-grid .vehiculo-option {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      gap: 6px;
+    }
+
+    .selectors-grid .zona-selector-wrap {
+      margin-bottom: 0;
+      justify-content: flex-start;
+    }
+
+    .selectors-grid select {
+      width: 100%;
+      max-width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .selectors-grid select:focus {
+      border-color: var(--accent);
+    }
+
+    .step-subtitle {
+      margin-top: 22px;
+      margin-bottom: 12px;
+    }
+
+    .utr-box {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      color: #fef9c3;
+      line-height: 1.6;
+    }
+
+    .utr-title {
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .utr-line {
+      color: #f8fafc;
+      font-size: 0.85rem;
+    }
+
+    .utr-line strong {
+      color: #fef08a;
+    }
+
+    .utr-line.utr-highlight {
+      margin-top: 4px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .utr-line.utr-highlight strong {
+      color: #fde047;
+      font-size: 0.95rem;
+    }
+
+    .validation-msg {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .selectors-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .selector-col + .selector-col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--card-border);
+        padding-top: 12px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1195,38 +1341,71 @@
 
     <form id="auditForm">
       <div class="card">
-        <h2>1. Selecciona tu vehículo y sube tu resumen semanal</h2>
+        <h2>1. Selecciona tu vehículo, contrato y zona de trabajo</h2>
 
-        <div class="vehiculo-selector">
-          <label class="vehiculo-option active" id="optMoto">
-            <input type="radio" name="vehiculo" value="moto" checked />
-            🛵 Moto (100 % GLC)
-          </label>
-          <label class="vehiculo-option" id="optBici">
-            <input type="radio" name="vehiculo" value="bici" />
-            🚲 Bicicleta (30 % GLC)
-          </label>
+        <div class="selectors-grid">
+          <div class="selector-col">
+            <div class="selector-label">Vehículo <span class="req-star">*</span></div>
+            <div class="vehiculo-selector">
+              <label class="vehiculo-option" id="optMoto">
+                <input type="radio" name="vehiculo" value="moto" required />
+                Moto
+              </label>
+              <label class="vehiculo-option" id="optCoche">
+                <input type="radio" name="vehiculo" value="coche" />
+                Coche
+              </label>
+              <label class="vehiculo-option" id="optBici">
+                <input type="radio" name="vehiculo" value="bici" />
+                Bici / Monopatín
+              </label>
+            </div>
+          </div>
+
+          <div class="selector-col">
+            <div class="selector-label">Contrato <span class="req-star">*</span></div>
+            <div class="zona-selector-wrap">
+              <select id="horasContrato" aria-label="Horas de contrato" required>
+                <option value="">Selecciona tus horas de contrato *</option>
+                <option value="10">10 horas</option>
+                <option value="15">15 horas</option>
+                <option value="20">20 horas</option>
+                <option value="25">25 horas</option>
+                <option value="30">30 horas</option>
+                <option value="35">35 horas</option>
+                <option value="37.5">37.5 horas</option>
+                <option value="38">38 horas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="selector-col">
+            <div class="selector-label">Zona de trabajo <span class="req-star">*</span></div>
+            <div class="zona-selector-wrap">
+              <select id="zonaTrabajo" aria-label="Zona de trabajo" required>
+                <option value="">Selecciona tu zona de trabajo *</option>
+                <option value="(HEN) ALCALA DE HENARES">(HEN) ALCALA DE HENARES</option>
+                <option value="(AJZ) ARANJUEZ">(AJZ) ARANJUEZ</option>
+                <option value="(CVI) COLLADO DE VILLALBA">(CVI) COLLADO DE VILLALBA</option>
+                <option value="(COL) COLMENAR VIEJO">(COL) COLMENAR VIEJO</option>
+                <option value="(FDA) FUENLABRADA">(FDA) FUENLABRADA</option>
+                <option value="(SOM) LEGANES - GETAFE">(SOM) LEGANES - GETAFE</option>
+                <option value="(MAD) MADRID CENTRO">(MAD) MADRID CENTRO</option>
+                <option value="(NEM) MADRID NORESTE">(NEM) MADRID NORESTE</option>
+                <option value="(NOM) MADRID NORTE">(NOM) MADRID NORTE</option>
+                <option value="(MOS) MOSTOLES - ALCORCON">(MOS) MOSTOLES - ALCORCON</option>
+                <option value="(PIN) PARLA - PINTO">(PIN) PARLA - PINTO</option>
+                <option value="(RAR) RIVAS - ARGANDA">(RAR) RIVAS - ARGANDA</option>
+                <option value="(TCC) TRES CANTOS">(TCC) TRES CANTOS</option>
+                <option value="(VAC) VALDEMORO - CIEMPOZUELOS">(VAC) VALDEMORO - CIEMPOZUELOS</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <div class="zona-selector-wrap">
-          <select id="zonaTrabajo" aria-label="Zona de trabajo">
-            <option value="">📍 Selecciona tu zona de trabajo (opcional)</option>
-            <option value="(HEN) ALCALA DE HENARES">(HEN) ALCALA DE HENARES</option>
-            <option value="(AJZ) ARANJUEZ">(AJZ) ARANJUEZ</option>
-            <option value="(CVI) COLLADO DE VILLALBA">(CVI) COLLADO DE VILLALBA</option>
-            <option value="(COL) COLMENAR VIEJO">(COL) COLMENAR VIEJO</option>
-            <option value="(FDA) FUENLABRADA">(FDA) FUENLABRADA</option>
-            <option value="(SOM) LEGANES - GETAFE">(SOM) LEGANES - GETAFE</option>
-            <option value="(MAD) MADRID CENTRO">(MAD) MADRID CENTRO</option>
-            <option value="(NEM) MADRID NORESTE">(NEM) MADRID NORESTE</option>
-            <option value="(NOM) MADRID NORTE">(NOM) MADRID NORTE</option>
-            <option value="(MOS) MOSTOLES - ALCORCON">(MOS) MOSTOLES - ALCORCON</option>
-            <option value="(PIN) PARLA - PINTO">(PIN) PARLA - PINTO</option>
-            <option value="(RAR) RIVAS - ARGANDA">(RAR) RIVAS - ARGANDA</option>
-            <option value="(TCC) TRES CANTOS">(TCC) TRES CANTOS</option>
-            <option value="(VAC) VALDEMORO - CIEMPOZUELOS">(VAC) VALDEMORO - CIEMPOZUELOS</option>
-          </select>
-        </div>
+        <div id="validationMsg" class="validation-msg"></div>
+
+        <h2 class="step-subtitle">2. Carga tu correo de métricas</h2>
 
         <div class="pdf-box">
           <label for="pdfInput" class="pdf-label">📄 Subir PDF del correo de métricas de los lunes</label>
@@ -1320,7 +1499,7 @@
         <div class="print-title">Auditoría de Nómina y Absorción</div>
         <div class="print-date" id="printDateRange">Periodo analizado: no especificado</div>
       </div>
-      <h2>2. Comparativa lado a lado</h2>
+      <h2>3. Comparativa lado a lado</h2>
       <div id="veredictoBox" class="veredicto"></div>
 
       <div class="side-by-side">
@@ -1371,7 +1550,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.48 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.49 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1420,14 +1599,49 @@
     }
 
     // Actualizar estilo del selector Moto / Bici y recalcular si ya hay datos
+    function validarSelectoresObligatorios(mostrarError = true) {
+      const vehiculoChecked = document.querySelector('input[name="vehiculo"]:checked');
+      const contratoVal = document.getElementById("horasContrato").value;
+      const zonaVal = document.getElementById("zonaTrabajo").value;
+      const faltantes = [];
+      if (!vehiculoChecked) faltantes.push("vehículo");
+      if (!contratoVal) faltantes.push("contrato");
+      if (!zonaVal) faltantes.push("zona de trabajo");
+      const msgEl = document.getElementById("validationMsg");
+      if (faltantes.length > 0) {
+        if (mostrarError && msgEl) {
+          msgEl.textContent = `⚠️ Antes de analizar, selecciona obligatoriamente: ${faltantes.join(", ")}.`;
+          msgEl.style.display = "block";
+        }
+        return false;
+      }
+      if (msgEl) {
+        msgEl.style.display = "none";
+        msgEl.textContent = "";
+      }
+      return true;
+    }
+
     document.querySelectorAll('input[name="vehiculo"]').forEach(radio => {
       radio.addEventListener("change", function() {
         document.getElementById("optMoto").classList.toggle("active", this.value === "moto");
+        document.getElementById("optCoche").classList.toggle("active", this.value === "coche");
         document.getElementById("optBici").classList.toggle("active", this.value === "bici");
-        if (document.getElementById("resultadoSection").style.display === "block") {
+        if (validarSelectoresObligatorios(false) && document.getElementById("resultadoSection").style.display === "block") {
           ejecutarCalculo();
         }
       });
+    });
+
+    ["horasContrato", "zonaTrabajo"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("change", function() {
+          if (validarSelectoresObligatorios(false) && document.getElementById("resultadoSection").style.display === "block") {
+            ejecutarCalculo();
+          }
+        });
+      }
     });
 
     const MESES_ES = {
@@ -1785,10 +1999,16 @@
     }
 
     function ejecutarCalculo() {
+      if (!validarSelectoresObligatorios(true)) return;
       const vehiculo = document.querySelector('input[name="vehiculo"]:checked').value;
+      const horasContrato = toNum(document.getElementById("horasContrato").value);
+      const zonaSelVal = document.getElementById("zonaTrabajo").value;
       const factorGlc = vehiculo === "bici" ? 0.30 : 1.00;
+      const etiquetaVehiculo = vehiculo === "bici"
+        ? "Bici / Monopatín"
+        : (vehiculo === "coche" ? "Coche" : "Moto");
       const etiquetaGlc = vehiculo === "bici"
-        ? "GLC bici (30 % de convenio)"
+        ? "GLC bici/monopatín (30 % de convenio)"
         : "GLC de convenio ((RUO×0,91)/0,78×0,19)";
 
       const horas = toNum(document.getElementById("horas").value);
@@ -1831,6 +2051,30 @@
           <div class="zona-box">
             📍 Tu zona de trabajo tiene una población de: <strong>${tramoDetectado.label}</strong><br />
             💶 Tu precio por dirección es de: <strong>${fmt(tramoDetectado.precio)}</strong>
+          </div>
+        `;
+      }
+
+      const precioDirParaUtr = (typeof tramoDetectado !== "undefined" && tramoDetectado && tramoDetectado.precio > 0)
+        ? tramoDetectado.precio
+        : ((numDirecciones > 0 && direcciones > 0) ? (direcciones / numDirecciones) : 0);
+
+      let utrHtml = "";
+      if (precioDirParaUtr > 0 && horasContrato > 0) {
+        const smiHoraBase = tarifaSmi;
+        const ruoNecesariaHora = smiHoraBase / (1 - (0.91 / 0.78) * 0.19 * factorGlc);
+        const dirsHoraNecesarias = ruoNecesariaHora / precioDirParaUtr;
+        const pedidosHoraNecesarios = dirsHoraNecesarias / 2;
+        const contratoTexto = Number.isInteger(horasContrato) ? `${horasContrato} horas` : `${String(horasContrato).replace('.', ',')} horas`;
+
+        utrHtml = `
+          <div class="utr-box">
+            <div class="utr-title">📦 ¿Cuántos pedidos debes hacer para que Glovo no te absorba tus incentivos y complementos?</div>
+            <div class="utr-line">Vehículo: <strong>${etiquetaVehiculo}</strong></div>
+            <div class="utr-line">Contrato: <strong>${contratoTexto}</strong></div>
+            <div class="utr-line">Zona de trabajo: <strong>${zonaSelVal}</strong></div>
+            <div class="utr-line">Precio por dirección: <strong>${fmt(precioDirParaUtr)}</strong></div>
+            <div class="utr-line utr-highlight">Eficiencia (UTR) necesaria: <strong>${pedidosHoraNecesarios.toFixed(2).replace('.', ',')} pedidos/hora</strong></div>
           </div>
         `;
       }
@@ -1905,6 +2149,7 @@
           ${row("TOTAL RUO mostrado por Glovo", fmt(ruoInflada), "highlight")}
         </div>
         ${zonaHtml}
+        ${utrHtml}
       `;
 
       // DERECHA: SESGO POBLACIONAL, DESGLOSE RUO REAL, CHECKS VERDES Y TOTAL A COBRAR
@@ -2291,8 +2536,11 @@
 
     document.getElementById("btnBorrar").addEventListener("click", function() {
       document.getElementById("auditForm").reset();
-      document.getElementById("optMoto").classList.add("active");
+      document.getElementById("optMoto").classList.remove("active");
+      document.getElementById("optCoche").classList.remove("active");
       document.getElementById("optBici").classList.remove("active");
+      const msgEl = document.getElementById("validationMsg");
+      if (msgEl) { msgEl.style.display = "none"; msgEl.textContent = ""; }
       document.getElementById("pdfInput").value = "";
       document.getElementById("pdfStatus").textContent = "Solo se admite el archivo PDF del correo (incluidos PDF escaneados con OCR automático). Tu PDF se lee localmente y no se guarda ningún dato personal.";
       const debugBox = document.getElementById("debugBox");
