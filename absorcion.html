@@ -1620,7 +1620,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.52 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.53 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1875,9 +1875,9 @@
         smiCorreo = extraerValor(fullText, /SMI\s*\(Horas\s+trabajadas[\s\S]{0,60}?([\d.,]+)\s*€/i);
       }
       const direcciones = extraerValor(fullText, /Precio\s+por\s+direcciones[\s\S]{0,30}?([\d.,]+)\s*€/i);
-      let numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,35}?(\d+)/i);
+      let numDirecciones = extraerValor(fullText, /N[uú]mero\s+(?:de\s+)?direcciones[^\d\r\n€]{0,40}(\d{1,4})\b/i);
       if (numDirecciones === null) {
-        const mDirLine = fullText.match(/N[uú]mero\s+(?:de\s+)?direcciones[^\n\r]*[\r\n]+\s*(\d+)/i);
+        const mDirLine = fullText.match(/N[uú]mero\s+(?:de\s+)?direcciones[\s\S]{0,60}?(\d{1,4})\b(?!\s*(?:€|min|km|%))/i);
         if (mDirLine) numDirecciones = mDirLine[1];
       }
       const espera = extraerValor(fullText, /Tiempo\s+de\s+espera(?!\s*excesiva)[\s\S]{0,30}?([\d.,]+)\s*€/i);
@@ -2266,7 +2266,7 @@
         <div class="sub-box">
           <div class="sub-box-title">Bloque RUO mostrado en el correo</div>
           ${row("Precio por direcciones", fmt(direcciones))}
-          ${numDirecciones > 0 ? row("Número de direcciones", `${numDirecciones} dir`, "indent") : ""}
+          ${numDirecciones > 0 ? row("Número de direcciones", `${numDirecciones} dir`, "indent") : row("Número de direcciones", "No detectado", "indent warn")}
           ${row("Tiempo de espera", fmt(espera))}
           ${row("Exceso de peso", fmt(sobrepeso))}
           ${row("Distancia Recogida-entrega", fmt(distancia))}
