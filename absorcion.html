@@ -1371,7 +1371,7 @@
         <div>Delegado: Carlos Alberto Correa</div>
         <div><a href="mailto:ugt.glovomadrid@gmail.com" style="color: var(--blue); text-decoration: none;">ugt.glovomadrid@gmail.com</a></div>
       </div>
-      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.46 · Diciembre 2026</div>
+      <div style="margin-top: 10px; font-size: 0.7rem; opacity: 0.85; text-align: right;">Versión 1.48 · Diciembre 2026</div>
     </footer>
   </div>
 
@@ -1591,7 +1591,10 @@
         retos = extraerValor(fullText, /\bRetos\b[\s\S]{0,30}?([\d.,]+)\s*€/i);
       }
       const ruoCorreo = extraerValor(fullText, /TOTAL\s+RUO:?[\s\S]{0,30}?([\d.,]+)\s*€/i);
-      const glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[\s\S]{0,30}?([\d.,]+)\s*€/i);
+      let glcCorreo = extraerValor(fullText, /Gastos\s+de\s+locomoci[oó]n[^\n\r€\d]{0,65}?([\d.,]+)\s*€/i);
+      if (glcCorreo === null) {
+        glcCorreo = extraerValor(fullText, /(?:GLC|locomoci[oó]n|kilometraje)[^\n\r€\d]{0,45}?([\d.,]+)\s*€/i);
+      }
 
       // Respaldo de cuadre: si TOTAL RUO está presente y retos no cuadra con la suma, corregir con la diferencia
       if (ruoCorreo !== null && direcciones !== null) {
@@ -1631,6 +1634,40 @@
       }
 
       if (encontrados >= 4) {
+        // Si no vino GLC en el PDF pero sí SMI + RUO + total del correo, intentar deducir GLC por cuadre
+        const glcInputEl = document.getElementById("glc_correo");
+        if (!glcInputEl.value.trim() && horas !== null && ruoCorreo !== null) {
+          const tarifaSmiNum = toNum(document.getElementById("tarifa_smi").value) || 8.65;
+          const smiEst = toNum(horas) * tarifaSmiNum;
+          const ruoCorreoNum = toNum(ruoCorreo);
+          const totalSmiGlMatch = fullText.match(/TOTAL\s+SMI\s*\+?\s*G[L]?[:\s]*([\d.,]+)\s*€/i);
+          if (totalSmiGlMatch) {
+            const glcDeducido = +(toNum(totalSmiGlMatch[1]) - smiEst).toFixed(2);
+            if (glcDeducido > 0 && glcDeducido < ruoCorreoNum) {
+              glcInputEl.value = glcDeducido.toFixed(2);
+            }
+          }
+        }
+
+        // Autodetectar vehículo si el GLC leído del correo coincide con 30% (bici) mejor que 100% (moto)
+        if (glcInputEl.value.trim() && direcciones !== null) {
+          const ruoBase = toNum(direcciones) + toNum(espera) + toNum(sobrepeso);
+          const glcBase = ((ruoBase * 0.91) / 0.78) * 0.19;
+          const glcLeido = toNum(glcInputEl.value);
+          if (glcBase > 0 && glcLeido > 0) {
+            const diffMoto = Math.abs(glcLeido - glcBase);
+            const diffBici = Math.abs(glcLeido - glcBase * 0.30);
+            if (diffBici < diffMoto && diffBici <= 1.5) {
+              const optBiciRadio = document.querySelector('input[name="vehiculo"][value="bici"]');
+              if (optBiciRadio && !optBiciRadio.checked) {
+                optBiciRadio.checked = true;
+                document.getElementById("optBici").classList.add("active");
+                document.getElementById("optMoto").classList.remove("active");
+              }
+            }
+          }
+        }
+
         status.innerHTML = `<span style='color:#22c55e;'>✔ Lectura completada vía ${origen} (${encontrados} campos rellenados). Revisa los números abajo.</span>`;
         debugBox.style.display = "none";
         ejecutarCalculo();
@@ -1691,7 +1728,10 @@
 
         preprocesarCanvasParaOcr(canvas);
 
-        const { data: { text } } = await Tesseract.recognize(canvas, "spa");
+        const { data: { text } } = await Tesseract.recognize(canvas, "spa", {
+          tessedit_pageseg_mode: "6",
+          preserve_interword_spaces: "1"
+        });
         textoOcr += "\n" + normalizarTextoOcr(text);
 
         // Liberar memoria de canvas en Safari/iOS
@@ -1775,7 +1815,9 @@
       const ruoInflada = ruoCorreoInput !== "" ? toNum(ruoCorreoInput) : (ruoReal + distancia + peligrosidad + retos);
 
       // Verificaciones de exactitud (tolerancia ±0,15 € por redondeos internos)
-      const glcOk = glcCorreoInput === "" || Math.abs(glcCalc - glcUsado) <= 0.15;
+      const glcFalta = glcCorreoInput === "";
+      const glcOk = !glcFalta && Math.abs(glcCalc - glcUsado) <= 0.15;
+      const pareceBiciEnMoto = vehiculo === "moto" && glcFalta && ruoReal > 0 && (smi - (ruoReal - glcCalcBase * 0.30)) < 0 && (smi - (ruoReal - glcCalcBase)) > 0;
       const peligrosidadCalc = ruoReal * 0.05;
       const peligrosidadOk = Math.abs(peligrosidadCalc - peligrosidad) <= 0.15;
 
@@ -1840,6 +1882,8 @@
         `;
       }
 
+
+
       // IZQUIERDA: DOS RECUADROS SEPARADOS (4 líneas arriba, 7 abajo)
       document.getElementById("colGlovo").innerHTML = `
         <div class="sub-box">
@@ -1877,7 +1921,7 @@
           <div class="sub-box-title">Gastos de locomoción (${vehiculo === "bici" ? "Bici" : "Moto"})</div>
           ${row(
             etiquetaGlc,
-            `${badgeCheck(glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
+            `${badgeCheck(glcFalta ? true : glcOk, "Correcto", "Revisar")} ${fmt(glcCalc)}`
           )}
           ${row("RUO neta salarial (RUO real − GLC)", fmt(ruoSinGlc), "highlight")}
         </div>
